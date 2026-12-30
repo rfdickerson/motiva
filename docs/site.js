@@ -207,6 +207,51 @@ showMechanism(verb);
 buttons("verb",showMechanism);
 player("press",(_,t,index)=>showValue(index));
 
+const studies={
+  antenna:{
+    title:"A sudden stop.<br><em>A slower return.</em>",
+    summary:"Rook brakes at 0.82 seconds. The antenna responds to the head’s change in speed, overshoots and settles. The spring is baked into rotation keys.",
+    code:"whip | secondary(x, frequency=2.9,\n    damping=.21, gain=1.9)",
+    jump:"Jump to braking", alt:"Rook’s antenna sways and comes to rest"
+  },
+  slope:{
+    title:"Four feet.<br><em>One tilted pad.</em>",
+    summary:"The pad tilts 13°. Four contact points describe the pod’s boots. Friction slows the slide while the pod spins around the pad normal.",
+    code:"pod | ballistic(velocity=(.78,0,.6),\n    floor=.53, normal=(s,0,c), collider=feet,\n    start=.18, spin=172, restitution=.48,\n    friction=.49)",
+    jump:"Jump to first contact", alt:"Cargo pod lands on a sloped pad"
+  },
+  constrained:{
+    title:"Follow the guide.<br><em>Respect the stops.</em>",
+    summary:"Two hinges turn around the X axis. Each has its own angle limits. A moving guide carries the lamp down the seam while the wrist rotates independently.",
+    code:"axes=(x,x), limits=((-110,10),(-15,85)),\ntarget_joint=guide",
+    jump:"Jump to the seam", alt:"Rook guides a lamp using two limited hinges"
+  },
+  sequence:{
+    title:"Write one stroke.<br><em>Play it twice.</em>",
+    summary:"The die and wheel share one sequence. Changing the cycle length moves both strikes and their event markers. The second strike cues the handle release.",
+    code:'use("stroke", at=.4, repeat=2, period=cycle)\nlever | hinge(y, angle=-64,\n    start=event("strike", 2)+.25*cycle,\n    ease=spring())',
+    jump:"Jump to the second strike", alt:"Pip repeats a synchronized wheel turn and press stroke"
+  }
+};
+const study=player("study");
+function showStudy(key) {
+  const spec=studies[key], shot=shots[key];
+  study.load(key);
+  study.video.setAttribute("aria-label",spec.alt);
+  $("#studyKeys").textContent=shot.game.keys+" keys";
+  $("#studyTitle").innerHTML=spec.title;
+  $("#studySummary").textContent=spec.summary;
+  $("#studyCode").textContent=spec.code;
+  $("#studySource").href="demos/"+key+".motiva";
+  $("#studyAsset").href="demos/"+key+".glb";
+  $("#studyEvents").href="demos/"+key+".events.json";
+  const time=shot.markers[key==="sequence"?1:0].time;
+  $("#studyJump").textContent=spec.jump+" · "+time.toFixed(3)+" s ↗";
+  $("#studyJump").onclick=()=>study.seek(time);
+}
+buttons("study",showStudy);
+showStudy("antenna");
+
 const fmt=n=>n.toLocaleString("en-US");
 for (const [key,name] of Object.entries(names)) {
   const {dense,game}=shots[key];

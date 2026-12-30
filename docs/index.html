@@ -16,13 +16,14 @@
 <header>
 <nav class="wrap" aria-label="Main">
 <a href="#top" class="logo"><img src="mark.svg" width="37" height="37" alt="">Motiva</a>
-<span class="version">V1.0.0</span>
+<a class="version" href="#studies" title="Explore v1.0">V1.0.0</a>
 <div class="navlinks">
 <a href="#ik">Inverse kinematics</a>
 <a href="#physics">Physics</a>
 <a href="#language">Language</a>
 <a href="#game">Game export</a>
 <a href="#mcp">MCP</a>
+<a href="https://github.com/rfdickerson/motiva">GitHub ↗</a>
 </div>
 <a href="#install" class="install">Install <svg viewBox="0 0 16 16"><path d="M8 1v10m-4-4 4 4 4-4M2 11v3h12v-3"/></svg></a>
 </nav>
@@ -124,6 +125,29 @@
 </figure>
 </section>
 
+<section id="studies" class="split">
+<div class="copy">
+<div class="eyebrow"><b>V1.0</b> Motion studies</div>
+<div class="switch" role="group" aria-label="Motion study">
+<button data-study="antenna" aria-pressed="true">Antenna</button>
+<button data-study="slope" aria-pressed="false">Slope</button>
+<button data-study="constrained" aria-pressed="false">Hinges</button>
+<button data-study="sequence" aria-pressed="false">Repeat</button>
+</div>
+<h2 id="studyTitle"></h2>
+<p id="studySummary"></p>
+<pre class="example"><code id="studyCode"></code></pre>
+<button class="textlink" id="studyJump"></button>
+<div class="links"><a id="studySource" download>Motion source ↓</a><a id="studyAsset" download>Animated GLB ↓</a><a id="studyEvents" download>Events ↓</a></div>
+</div>
+<figure class="player" id="study" data-shot="antenna">
+<div class="stage">
+<video playsinline muted loop preload="none" poster="demos/antenna.webp" aria-label="Rook’s antenna settles after a stop"></video>
+<div class="slate"><span class="clip"></span><span id="studyKeys"></span></div>
+</div>
+</figure>
+</section>
+
 <section id="game" class="band">
 <div class="eyebrow"><b>04</b> Game export</div>
 <h2>Keep the motion. <em>Trim the keys.</em></h2>
@@ -132,7 +156,7 @@
 <thead><tr><th>Model</th><th>Triangles</th><th>Clips</th><th>Keys before → after</th><th>Animation data saved</th><th>Download</th></tr></thead>
 <tbody id="assets"></tbody>
 </table></div>
-<p class="note">Savings cover animation buffers only. GLB downloads include the model and its materials. Loop flags and event markers live in animation <code>extras</code>.</p>
+<p class="note">Savings cover animation buffers only. GLB downloads include the model and its materials. Loop flags and event markers live in animation <code>extras</code>. For importers that drop them, export a <a href="demos/rook.events.json" download>separate event file</a>. Try switching clips in the <a href="https://github.com/rfdickerson/motiva/tree/main/examples/godot">Godot project</a>.</p>
 </section>
 
 <section id="mcp" class="band">
@@ -156,11 +180,12 @@
 
 <section id="install" class="setup">
 <div><h2>Install Motiva</h2><p>Save the runtime as <code>motiva.pyz</code> in your project. Run the command from that folder.</p>
-<a class="primary" href="demos/motiva.pyz" download>Download runtime ↓</a></div>
+<a class="primary" href="demos/motiva.pyz" download>Download runtime ↓</a>
+<div class="links"><a href="https://github.com/rfdickerson/motiva/releases/latest">Releases and checksums ↗</a></div></div>
 <div>
 <div class="switch" role="group" aria-label="MCP client"><button data-client="codex" aria-pressed="true">Codex</button><button data-client="claude" aria-pressed="false">Claude Code</button><button data-client="stdio" aria-pressed="false">Stdio</button></div>
 <div class="terminal"><div class="termHead"><strong>macOS / Linux</strong><button class="copyButton" data-copy="command">Copy command</button></div><pre id="command"></pre></div>
-<p class="note">Python 3.11+ · Add NumPy and Pillow for previews, and Sculta for direct <code>.sculta</code> input. Restart your client after registration.</p>
+<p class="note">Python 3.11+ · Add NumPy and Pillow for previews, and Sculta for direct <code>.sculta</code> input. Restart your client after registration. <a href="https://github.com/rfdickerson/motiva/blob/main/AGENT_GUIDE.md">Windows setup ↗</a></p>
 </div>
 </section>
 <footer><a href="#top" class="logo"><img src="mark.svg" width="27" height="27" alt="">Motiva</a>
