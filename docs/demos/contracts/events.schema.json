@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:motiva:events:1",
+  "title": "motiva.events/1",
+  "type": "object",
+  "required": ["schema", "time_unit", "clips"],
+  "properties": {
+    "schema": {"const": "motiva.events/1"},
+    "time_unit": {"const": "s"},
+    "clips": {"type": "array", "items": {"$ref": "#/$defs/clip"}}
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "marker": {
+      "type": "object",
+      "required": ["name", "time"],
+      "properties": {
+        "name": {"type": "string", "minLength": 1},
+        "time": {"type": "number", "minimum": 0},
+        "speed_m_s": {"type": "number", "minimum": 0},
+        "settled": {"type": "boolean"}
+      },
+      "additionalProperties": false,
+      "dependentRequired": {"speed_m_s": ["settled"], "settled": ["speed_m_s"]}
+    },
+    "clip": {
+      "type": "object",
+      "required": ["name", "duration", "loop", "markers"],
+      "properties": {
+        "name": {"type": "string", "minLength": 1},
+        "duration": {"type": "number", "exclusiveMinimum": 0},
+        "loop": {"type": "boolean"},
+        "markers": {"type": "array", "items": {"$ref": "#/$defs/marker"}}
+      },
+      "additionalProperties": false
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "keeper": {"greet": 11000},
+  "rook": {"signal": 14000, "service": 4000},
+  "crawler": {"survey": 9000},
+  "reach": {"reach": 10000},
+  "drop": {"drop": 1400},
+  "soft": {"drop": 750},
+  "hard": {"drop": 2200},
+  "bench": {"stamp": 6000},
+  "slope": {"slope": 1400},
+  "antenna": {"antenna": 2500},
+  "constrained": {"constrained": 11000},
+  "sequence": {"stamp": 4600}
+}

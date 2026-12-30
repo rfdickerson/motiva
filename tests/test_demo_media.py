@@ -1,6 +1,7 @@
 """Validate the offline gallery against the actual game assets, when built."""
 from pathlib import Path
 import json
+import re
 import shutil
 import subprocess
 import unittest
@@ -19,6 +20,26 @@ class GalleryTests(unittest.TestCase):
         payload = INDEX.read_text(encoding="utf-8").strip()
         cls.shots = json.loads(payload.removeprefix("const shots=").removesuffix(";"))
         cls.workflow = cls.shots.pop("workflow")
+
+    def test_offline_links_and_event_downloads(self):
+        site = DEMOS.parent
+        for page in [*site.glob("*.html"), *site.rglob("*.md")]:
+            pattern = r'\]\(([^)]*)\)' if page.suffix == ".md" else r'(?:href|src|poster)="([^"]+)"'
+            for url in re.findall(pattern, page.read_text(encoding="utf-8")):
+                path = url.partition("#")[0]
+                if path and "://" not in path:
+                    with self.subTest(page=page.name, url=url):
+                        target = (page.parent / path).resolve()
+                        self.assertTrue(target.is_relative_to(site) and target.is_file())
+        for name, shot in self.shots.items():
+            events = json.loads((DEMOS / f"{name}.events.json").read_text(encoding="utf-8"))
+            self.assertEqual(events["schema"], "motiva.events/1")
+            self.assertEqual(events["time_unit"], "s")
+            for event, clip in zip(events["clips"], shot["game"]["clips"], strict=True):
+                # The glTF sampler stores the end time as a float32.
+                self.assertAlmostEqual(event["duration"], clip["duration"], places=6)
+                for field in ("name", "loop", "markers"):
+                    self.assertEqual(event[field], clip[field])
 
     def test_game_downloads(self):
         self.assertEqual(self.workflow, json.loads((ROOT / "examples/workflow.json").read_text()))

@@ -1,5 +1,7 @@
 # Motiva roadmap to v1.0
 
+**Delivered in [Motiva 1.0.0](https://github.com/rfdickerson/motiva/releases/tag/v1.0.0).** The milestones below were implemented together for the first stable release. Read the [verification report](RELEASE.md) for the measured results and the [compatibility policy](COMPATIBILITY.md) for the 1.x guarantees.
+
 **The v1.0 goal** is to let an agent animate a rigid game asset, revise its model or finish, and rebuild the same clips from files in version control. A player should be able to run those clips in a game without installing any authoring tools.
 
 ## Three independent tools
@@ -10,11 +12,11 @@ Every milestone needs two paths through the tests. The standalone path starts wi
 
 ## Shipped in v0.2
 
-The [motion language](REFERENCE.md) supports hierarchical rigid joints, reusable poses, mechanical motions, easing, springs, two-link IK and baked flight and contact with a horizontal plane. The CLI and [12 MCP tools](AGENT_GUIDE.md) support inspection, editing, previews and export. Key reduction currently checks **local** transforms at the original sample times. Game playback and world-space contact accuracy are separate checks on the way to v1.0.
+The [motion language](REFERENCE.md) supports hierarchical rigid joints, reusable poses, mechanical motions, easing, springs, two-link IK and baked flight and contact with a horizontal plane. At v0.2 the CLI and 12 MCP tools supported inspection, editing, previews and export. Key reduction checked **local** transforms at the original sample times. Version 1.0 adds world-space checks, game playback tests and a thirteenth [MCP tool](AGENT_GUIDE.md) for model preflight.
 
-## Planned milestones
+## Completed milestones
 
-The milestones below propose a release order and a test for each release. Dates are open.
+The original milestone numbers identify groups of work. Each release check below passed for v1.0.0.
 
 ### v0.3 · Reliable model imports
 

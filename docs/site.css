@@ -142,9 +142,12 @@ footer .logo { margin-right:auto; color:var(--text); font-size:22px }
   th,td { padding:13px 10px }
   meter { width:68px }
 }
-@media(max-width:940px) {
-  .navlinks { gap:15px; font-size:13px }
+@media(max-width:1020px) {
+  .navlinks { gap:13px; font-size:13px }
   .version { display:none }
+}
+@media(max-width:940px) {
+  .navlinks a[href="#game"] { display:none }
   .install { margin-left:auto }
   .actions a { padding:0 12px; gap:8px }
   .subjects button { flex-direction:column; gap:4px }

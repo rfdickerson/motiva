@@ -156,7 +156,7 @@
 <thead><tr><th>Model</th><th>Triangles</th><th>Clips</th><th>Keys before → after</th><th>Animation data saved</th><th>Download</th></tr></thead>
 <tbody id="assets"></tbody>
 </table></div>
-<p class="note">Savings cover animation buffers only. GLB downloads include the model and its materials. Loop flags and event markers live in animation <code>extras</code>. For importers that drop them, export a <a href="demos/rook.events.json" download>separate event file</a>. Try switching clips in the <a href="https://github.com/rfdickerson/motiva/tree/main/examples/godot">Godot project</a>.</p>
+<p class="note">Savings cover animation buffers only. GLB downloads include the model and its materials. Loop flags and event markers live in animation <code>extras</code>. For importers that drop them, export a <a href="demos/rook.events.json" download>separate event file</a>. Try switching clips in the <a href="https://github.com/rfdickerson/motiva/tree/main/examples/godot">Godot project</a>. See all 13 clip budgets in the <a href="https://github.com/rfdickerson/motiva/blob/main/RELEASE.md">verification report</a>.</p>
 </section>
 
 <section id="mcp" class="band">
@@ -167,7 +167,7 @@
 <div class="terminal"><div class="termHead"><strong id="method"></strong><button class="copyButton" data-copy="args">Copy JSON</button></div>
 <p id="hint"></p><pre id="args"></pre></div>
 </div>
-<p class="note">Run the steps in order with <a href="demos/rook.sculta" download>rook.sculta</a> and <a href="demos/revised.sculta" download>revised.sculta</a> in your project. Retargeting transfers both motions to the lighter mesh.</p>
+<p class="note">Run the steps in order with <a href="demos/rook.sculta" download>rook.sculta</a> and <a href="demos/revised.sculta" download>revised.sculta</a> in your project. Retargeting transfers both motions to the lighter mesh. <a href="demos/workflow.json" download>Download all eight calls ↓</a></p>
 </section>
 
 <section id="recommended-stack" class="band">
@@ -175,13 +175,13 @@
 <h2>Model, texture, <em>animate.</em></h2>
 <p>Build a model in <a href="https://github.com/wrong-nebula/sculta">Sculta</a>, bake a finish in <a href="https://github.com/rfdickerson/patina">Patina</a> and animate it in Motiva. Each tool works independently. Keep part names and pivots intact as you pass the static GLB between tools, and you can reuse a motion when the finish changes.</p>
 <p>Already have a static GLB with separate moving parts? Start with Motiva alone.</p>
-<div class="links"><a href="roadmap.html">Roadmap to v1.0 →</a><a href="demos/AGENT_GUIDE.md" download>Agent guide ↓</a></div>
+<div class="links"><a href="roadmap.html">Roadmap to v1.0 →</a><a href="demos/COMPATIBILITY.md" download>1.x compatibility ↓</a><a href="demos/AGENT_GUIDE.md" download>Agent guide ↓</a></div>
 </section>
 
 <section id="install" class="setup">
 <div><h2>Install Motiva</h2><p>Save the runtime as <code>motiva.pyz</code> in your project. Run the command from that folder.</p>
 <a class="primary" href="demos/motiva.pyz" download>Download runtime ↓</a>
-<div class="links"><a href="https://github.com/rfdickerson/motiva/releases/latest">Releases and checksums ↗</a></div></div>
+<div class="links"><a href="https://github.com/rfdickerson/motiva/releases/latest">Releases and checksums ↗</a><a href="https://github.com/rfdickerson/motiva/releases/download/v1.0.0/motiva-1.0.0-demo.zip">Offline demo ↓</a></div></div>
 <div>
 <div class="switch" role="group" aria-label="MCP client"><button data-client="codex" aria-pressed="true">Codex</button><button data-client="claude" aria-pressed="false">Claude Code</button><button data-client="stdio" aria-pressed="false">Stdio</button></div>
 <div class="terminal"><div class="termHead"><strong>macOS / Linux</strong><button class="copyButton" data-copy="command">Copy command</button></div><pre id="command"></pre></div>

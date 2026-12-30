@@ -285,7 +285,7 @@ displayStep(0);
 
 const stdio='python3 "$PWD/motiva.pyz" mcp --root "$PWD"';
 function setClient(client) {
-  const prefix={codex:"codex mcp add motiva -- ",claude:"claude mcp add --transport stdio motiva -- ",stdio:""};
+  const prefix={codex:"codex mcp add motiva -- ",claude:"claude mcp add --transport stdio --scope local motiva -- ",stdio:""};
   $("#command").textContent=prefix[client]+stdio;
 }
 buttons("client",setClient);

@@ -116,15 +116,23 @@ def index():
         data["bench"].update(values=values, code=code)
     data["workflow"] = json.loads((ROOT / "examples/workflow.json").read_text())
     # Keep relative links usable when opening the guides from the offline demo.
-    for item in ("AGENT_GUIDE.md", "REFERENCE.md", "ASSETS.md", "ROADMAP.md", "RIGS.md", "IK.md", "PHYSICS.md"):
+    for item in ("AGENT_GUIDE.md", "REFERENCE.md", "ASSETS.md", "ROADMAP.md", "RIGS.md", "IK.md", "PHYSICS.md",
+                 "COMPATIBILITY.md", "RELEASE.md"):
         guide = (ROOT / item).read_text(encoding="utf-8")
-        guide = guide.replace("](tests/fixtures/", "](")
+        guide = guide.replace("](tests/fixtures/", "](").replace("](docs/demos/", "](")
         guide = guide.replace("](README.md)", "](../index.html#recommended-stack)")
         guide = guide.replace("](examples/README.md)", "](EXAMPLES.md)").replace("](examples/", "](")
         (DEST / item).write_text(guide, encoding="utf-8")
     examples = (ROOT / "examples/README.md").read_text(encoding="utf-8")
-    examples = examples.replace("](../README.md", "](../index.html").replace("](../REFERENCE.md", "](REFERENCE.md")
+    examples = examples.replace("](../", "](").replace("](README.md", "](../index.html")
     (DEST / "EXAMPLES.md").write_text(examples, encoding="utf-8")
+    for item in ("workflow.json", "budgets.json"):
+        shutil.copyfile(ROOT / "examples" / item, DEST / item)
+    contract_dir = DEST / "contracts"
+    contract_dir.mkdir(exist_ok=True)
+    for path in (ROOT / "contracts").iterdir():
+        if path.is_file():
+            shutil.copyfile(path, contract_dir / path.name)
     for fixture in ("assimp.glb", "blender.glb"):
         shutil.copyfile(ROOT / "tests" / "fixtures" / fixture, DEST / fixture)
     for model in ("rook", "keeper", "crawler"):

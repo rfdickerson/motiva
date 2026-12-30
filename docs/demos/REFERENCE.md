@@ -8,26 +8,36 @@ Motiva accepts a static, single-scene GLB with an embedded buffer, embedded imag
 
 The recommended stack uses [Sculta](https://github.com/wrong-nebula/sculta) to author named groups and pivots and [Patina](https://github.com/rfdickerson/patina) to bake textures onto the static model. Both are optional for GLB input. Preserve node paths and origins through the bake to [reuse a rig across finishes](AGENT_GUIDE.md#recommended-stack). Reading a `.sculta` file directly invokes the Sculta CLI.
 
+Run `python3 -m motiva preflight model.glb` before binding. Check `ok` and `diagnostics`, then copy selectors from `bindings`. The [rig guide](RIGS.md) covers duplicate names, pivots and unsupported data. For a reusable rig, pass `--rig robot.rig.motiva --motion robot.clips.motiva`. Declarations load first. Keep clips in the second file. Exporting a `.motiva` file saves the combined program.
+
 ## Grammar
 
 The lexer accepts UTF-8 identifiers, decimal numbers including `.25` and `1e-3`, and single or double quoted strings. End a statement with a newline. Parentheses and brackets allow line breaks. Space, indentation and `#` comments are for readability. The parser reads a fixed set of expressions and operations. It never executes motion text as a script.
 
+The [version 1 grammar](contracts/grammar.ebnf) defines the accepted forms. The sections below describe their arguments and effects.
+
 ```ebnf
-program    = { statement, newline } ;
-statement  = name, "=", ( "joint", arguments | expression )
-           | ( "units" | "pose" | "clip" | "play" | "mark" ), arguments
-           | name, "|", motion, { "|", motion } ;
-motion     = ( "spin" | "screw" | "piston" | "hinge" | "slide"
-             | "rot" | "move" | "ik" | "ballistic" ), arguments ;
-arguments  = "(", [ argument, { ",", argument }, [ "," ] ], ")" ;
-argument   = [ name, "=" ], expression ;
-expression = term, { ( "+" | "-" ), term } ;
-term       = factor, { ( "*" | "/" ), factor } ;
-factor     = ( "+" | "-" ), factor | number | string | name
-           | "(", expressions, ")" | "[", [ expressions ], "]"
-           | function, arguments ;
+(* Motiva 1. Whitespace and # comments outside strings are insignificant.
+   Logical lines may span bracketed expressions and calls. *)
+program     = { statement, newline } ;
+statement   = name, "=", ( "joint", arguments | expression )
+            | ( "units" | "pose" | "sequence" | "clip" | "play" | "use" | "mark" ), arguments
+            | name, "|", motion, { "|", motion } ;
+motion      = ( "spin" | "screw" | "piston" | "hinge" | "slide"
+              | "rot" | "move" | "ik" | "ballistic" | "secondary" ), arguments ;
+arguments   = "(", [ argument, { ",", argument }, [ "," ] ], ")" ;
+argument    = [ name, "=" ], expression ;
+expression  = term, { ( "+" | "-" ), term } ;
+term        = factor, { ( "*" | "/" ), factor } ;
+factor      = ( "+" | "-" ), factor | number | string | name
+            | "(", [ expressions ], ")" | "[", [ expressions ], "]"
+            | function, arguments ;
 expressions = expression, { ",", expression }, [ "," ] ;
-function   = "anchor" | "spring" | "sin" | "cos" | "radians" | "sqrt" ;
+function    = "anchor" | "event" | "spring" | "sin" | "cos" | "radians" | "sqrt" ;
+name        = ? UTF-8 identifier ? ;
+number      = ? finite decimal number with optional exponent ? ;
+string      = ? single- or double-quoted string literal ? ;
+newline     = ? logical newline or end of final statement ? ;
 ```
 
 Names are single assignment. Define them before use. Positional arguments come before named ones. Constants include `x`, `y`, `z`, `pi`, `True` and `False`. Lowercase booleans work too. Arithmetic is scalar. Sine and cosine take radians. Tuples represent vectors, keys and limits. Lists represent selectors and key sequences.
@@ -63,9 +73,50 @@ door | hinge(x, angle=76, start=2.35, end=3.26, ease="smoother")
 
 `mark(name, at=time)` records a timed event in the clip's `extras.markers`. The exporter also stores `extras.fps` and `extras.loop`. Looping is a playback setting in the target engine. When `loop=True` the compiler checks that the translation and orientation of every animated joint close. Whole turns are valid. Match the endpoint speeds too if you need a seamless velocity transition.
 
+## Reusable sequences and events
+
+A `sequence` stores named motion for reuse. Only `clip` emits a glTF animation. Declare the rig and poses first, then sequences, then clips. Each sequence needs at least one motion. It runs on its own clock and ends at the next sequence or clip.
+
+This [Pip program](sequence.motiva) contains one stroke. Both copies follow the same `cycle` value.
+
+```text
+units("mm")
+wheel = joint("Pip/Flywheel")
+lever = joint("Pip/Handle")
+ram = joint("Pip/Ram", pivot=anchor("die", at="base"))
+
+cycle = 1.6
+sequence("stroke", duration=1)
+wheel | spin(y, turns=1, ease="sine")
+ram | piston(z, stroke=-44, dwell=.25, ease="ease_in", return_ease="ease_out")
+mark("strike", at=.375)
+
+clip("stamp", duration=.8+cycle*2, loop=True)
+use("stroke", at=.4, repeat=2, period=cycle)
+lever | hinge(y, angle=64, end=event("strike"))
+lever | hinge(y, angle=-64, start=event("strike", 2)+.25*cycle, ease=spring())
+```
+
+`mark(name, at=time)` names a point in the current sequence or clip. `event(name, occurrence=1)` returns a time in seconds from markers already declared or inserted into that timeline. Occurrences are numbered from 1 in chronological order. An absent or future declaration is an error. In the example, the two strikes occur at 1 and 2.6 seconds. The handle starts to return at 3 seconds.
+
+| Argument of `use(name, ...)` | Default | Effect |
+| --- | --- | --- |
+| `at` | `0` | Nonnegative start offset in the destination timeline, in seconds |
+| `repeat` | `1` | Integer from 1 through 1,000. Copies follow one another |
+| `period` | Source duration | Positive length of each copy in seconds. Retimes every key and marker, including holds |
+| `remap` | No substitutions | Pairs of source and destination joint names. Each source must occur in the sequence and can be remapped once |
+| `mirror` | No reflection | Nonzero normal of the reflection plane. Mirrors movement and rotation axes in the rest frame |
+| `blend` | `"error"` | Reject overlapping channels by default. Use `"add"` for deliberate addition |
+
+A source time `t` maps to `at + period * (i + t / duration)` in copy `i`, starting with zero. The entire placement must fit. A sequence may use a previously declared sequence. Each copied channel must begin at zero offset. After its last key its final value holds, so a turn in each copy adds a turn to the total. Return to zero inside each copy for a reciprocating motion. Apply `ik`, `ballistic` and `secondary` in the destination clip.
+
+For a second arm, try `use("reach", at=.5, remap=[(left,right)], mirror=x)`. Reflection across the YZ plane negates X travel and reverses rotations around Y and Z. It leaves a rotation about X unchanged. Bind the other arm separately. Mirroring changes the axes of the motion and leaves meshes, parents and pivots in place.
+
+Conflict checks compare the first-to-last key spans on the same joint, channel kind and parallel or opposite axes. Spans can touch at their endpoints. Overlapping direct pipes retain additive behavior and can issue warnings. A placement with `blend="add"` permits addition on an overlapping channel. For rotations the written order still matters. The check does not detect mesh collisions or a sum exceeding individual keyed limits.
+
 ## Named poses
 
-A pose records local offsets from the rig's rest frame. Define it after its joints and before the first clip. This example uses the [Pip model](bench.sculta). The die drops as the handle returns to rest.
+A pose records local offsets from the rig's rest frame. Define it after its joints and before the first sequence or clip. This example uses the [Pip model](bench.sculta). The die drops as the handle returns to rest.
 
 ```text
 units("mm")
@@ -120,21 +171,25 @@ Give the end joint a world-space target. Its parent and grandparent form the two
 
 ```text
 clip("seam", duration=2)
-lamp | ik(target=[(0,(-.823,.52,1.34)), (1,(-.823,.52,1.14))],
+lamp | ik(axes=(x,x), limits=((-110,10),(-15,85)),
+    target=[(0,(-.823,.52,1.34)), (1,(-.823,.52,1.14))],
     pole=(-.823,-.70,1.4), ease="sine")
 lamp | hinge(x, angle=12, start=1, end=2)
 ```
 
 - `target` accepts a fixed point such as `anchor("socket")` or a list of at least two `(seconds, point)` keys with optional outgoing easing. The default easing is `"smooth"`. Outside the keyed span the target holds its nearest value.
-- `pole` is a fixed **point** toward which the elbow bends. Both points use world rest coordinates and the current length unit. Place the pole off the shoulder-to-target line. When the points line up, the solver falls back to the rest plane or a deterministic perpendicular. Crossing that line can flip the bend.
-- Moving ancestors and shoulder translation are allowed. Rotating the tip changes the tool's aim while its pivot stays on target. IK owns the shoulder and elbow rotations. Keep the upper and lower links rigid by leaving elbow and tip translation unkeyed. Two chains cannot drive the same rotation. Each link must have positive length.
-- For link lengths `a` and `b`, the reachable distance from the shoulder runs from `abs(a-b)` to `a+b`. By default, an unreachable sample raises an error with the time and range. Set `unreachable="clamp"` to use the nearest reachable distance instead. The clip report records the largest sampled miss as `ik[].max_error` in scene units. The `sample` result includes the requested target and error at each queried time.
+- `target_joint=guide` interprets the target points as offsets in the guide's moving frame. Use a virtual or mesh-bound joint whose ancestry is independent of IK. Without this argument, targets are world points.
+- `pole` is a fixed world **point** toward which the elbow bends. Place it off the shoulder-to-target line. Crossing that line can flip the bend.
+- `axes=(shoulder_axis, elbow_axis)` constrains each rotation to a local hinge. Use two nonzero directions in the respective parent rest frames. Without axes the shoulder can rotate freely.
+- `limits=((min,max),(min,max))` requires axes and sets the shoulder and elbow stops in degrees from rest. Each range spans at most 360°. Equal endpoints lock a hinge. Without limits the hinges can turn a full revolution.
+- Moving ancestors and shoulder translation are allowed. Rotating the tip changes the tool's aim while its pivot stays on target. IK controls the shoulder and elbow rotations. Leave the elbow and tip translations unkeyed. Two chains cannot drive the same rotation. Each link must have positive length.
+- With free shoulder rotation the reachable distance for lengths `a` and `b` runs from `abs(a-b)` to `a+b`. Hinge axes and stops can further restrict reach. The default `unreachable="error"` rejects an unreachable sampled target. Set `unreachable="clamp"` for the nearest attainable pose. Inspect `clips[].ik[]` for `limiting_joint`, `reason`, `worst_time`, `worst_frame`, `max_error` in scene units and hinge `angles_deg`. Frame numbers start at zero and can be fractional.
 
-IK produces ordinary joint rotation keys. The exported asset needs no IK solver. Targets and poles are authoring inputs, so the clip follows the baked path even if a game moves the object that supplied an anchor.
+See the [IK guide](IK.md) and [Rook's moving guide](constrained.motiva) for constrained reach, a reproducible stop and a 120 Hz world-space check. IK produces ordinary joint rotation keys. Targets and poles are authoring inputs. The exported clip follows the baked path even if the game moves the object that supplied an anchor.
 
 ## Baked physics
 
-`ballistic` computes a root joint's trajectory under gravity, including rebounds and sliding on a horizontal plane. Use a pivot at the object's contact point, such as `pivot="base"`. The [Dock 07 model](drop.sculta) places the group origin beneath the pod at the center of its four feet.
+`ballistic` computes a root joint's trajectory under gravity, including rebounds and sliding on a stationary plane. For a point contact use a pivot at the foot, such as `pivot="base"`. The [Dock 07 model](drop.sculta) places the group origin beneath the pod at the center of its four feet.
 
 ```text
 units("m")
@@ -147,17 +202,33 @@ pod | ballistic(velocity=(-1,0,.25), floor=.18, start=.15,
 | Argument | Default | Meaning |
 | --- | --- | --- |
 | `velocity` | `(0,0,0)` | Initial world velocity in scene units per second |
-| `floor` | `0` | World Z of the contact plane in scene units |
+| `floor` | `0` | The contact plane passes through `(0,0,floor)` in scene units |
+| `normal` | `z` | Upward plane normal. Motiva normalizes it. Its Z component must be positive |
+| `collider` | Pivot point | Sphere, box or convex hull relative to the pivot |
 | `start` | `0` | Release time in seconds. The object holds its original pose until then |
 | `gravity` | `9.81` | Positive downward acceleration in m/s², even for millimetre models |
-| `restitution` | `.45` | Fraction of incoming vertical speed retained on rebound, from 0 to 1 |
-| `friction` | `.3` | Nonnegative coefficient for horizontal impact loss and sliding |
-| `spin` | `0` | Airborne rotation about Z in degrees per second, reduced with each bounce |
+| `restitution` | `.45` | Fraction of incoming speed normal to the plane retained on rebound, from 0 to 1 |
+| `friction` | `.3` | Nonnegative coefficient for tangential impact loss and sliding |
+| `spin` | `0` | Airborne rotation about the plane normal in degrees per second, reduced with each bounce |
 | `settle` | `.15` | Positive rebound speed threshold in m/s. Below it bouncing and spin stop |
 
-A ballistic joint must be a root with no other direct motion. Its children can move relative to it. The pivot must begin on or above the plane. The solver treats the object as upright and uses the pivot for contacts. It has no mesh collisions, tipping or interactions with other bodies.
+A ballistic joint must be a root with no other direct motion. Its children can move relative to it. Use `collider=("sphere", radius)`, `("box", (width,depth,height))` for full rest dimensions or `("hull", points)` with 1–256 pivot-relative XYZ points. Use scene units. The entire shape must start on or above the plane. The plane extends infinitely. The model excludes tipping, rolling, mesh collisions and interactions with other bodies.
 
-The dense bake includes flight peaks, impacts and slide stops between frames. Up to 256 impacts per clip per ballistic joint become markers such as `pod-impact-1`. Each marker carries the incoming vertical speed in `speed_m_s` and a `settled` flag for an impact that stops both bouncing and sliding. The runtime plays ordinary transform keys. Disable live physics on that same transform during playback.
+The dense bake includes flight peaks, impacts and slide stops between frames. Up to 256 impacts per clip per ballistic joint become markers such as `pod-impact-1`. Each carries the incoming normal speed in `speed_m_s`. A true `settled` flag means both rebound and sliding stop at that impact. A later slide stop leaves the flag false.
+
+### Secondary motion
+
+Write parent rotations first. The [Rook antenna](antenna.motiva) reacts to the head braking.
+
+```text
+head | rot(x, [(0,0),(.56,10,"ease_in"),(.82,-18)])
+mark("brake", at=.82)
+whip | secondary(x, frequency=2.9, damping=.21, gain=1.9)
+```
+
+`secondary(axis, source_axis=axis, frequency=3, damping=.27, gain=1)` bends the child about `axis` in response to direct parent rotations already authored along `source_axis`. Use a natural frequency from .01 to 30 Hz, a damping ratio greater than zero and at most one, and signed coupling `gain`. This reads scalar parent rotations, including placed sequences. It excludes translation, ancestor rotations and IK results. Allow time at the end of the clip for settling.
+
+The [physics guide](PHYSICS.md) covers the [tilted landing](slope.motiva), friction, secondary response and playback tests. The runtime plays ordinary transform keys. Disable live physics on the same animated transform.
 
 ## Keyed motion and timing
 
@@ -187,23 +258,29 @@ Spring cycles count oscillations **within each transition**, independent of a pi
 
 ## Game export and key reduction
 
-Pass `--optimize` to the CLI or `optimize=true` to MCP `eval` or `export` to reduce redundant keys after baking. This example writes the animated model and a report to fresh paths.
+Use `--optimize` on the CLI or `optimize=true` on MCP `eval` or `export` to reduce redundant keys after baking. Write the model, report and portable event list to fresh paths.
 
 ```sh
-python3 -m motiva eval assets/rook.glb --motion examples/reach.motiva --optimize \
-    --out out/seam.glb --out out/seam.json
+python3 -m motiva eval assets/rook.glb --motion examples/constrained.motiva --optimize \
+    --budget constrained=11000 --out out/seam.glb --out out/seam.json --out out/seam.events.json
 ```
 
 Reduction keeps both endpoints and marker times present on the bake grid. Motiva checks interpolation against the original float32 samples, allowing at most 0.1 mm of local translation error and 0.05° of local rotation error per channel. For rotations, it checks both glTF’s spherical interpolation (SLERP) and the normalized linear interpolation (NLERP) used by Blender’s imported quaternion curves. It keeps the dense animation if the reduced version would not save space. Meshes and textures are unchanged.
 
-Those tolerances apply to **local transforms at sampled times**. A small angle error farther up the chain can produce a larger world-space miss at the tip. The IK error report measures reach during the solve, before key reduction. For precise contacts, inspect the exported animation in the target engine, increase fps if needed, and compare with a dense export.
+Those tolerances apply to **local transforms at sampled times**. A small angle error farther up the chain can produce a larger world-space miss at the tip. The `clips[].ik` report measures reach during the solve. With optimization or budgets enabled, `ik_playback[]` compares world tip positions from the exported GLB against authored targets at 120 Hz, including the final time. For precise contacts, inspect the exported animation in the target engine, increase fps if needed, and compare with a dense export.
 
-With optimization enabled, the report's `game` object counts mesh instances, triangles, joints, exported channels, keys and bytes. `keys` sums the output samples across channels. `animation_bytes` counts animation data including shared time arrays once, excluding geometry, images and JSON. `file_bytes` covers the whole GLB.
+With optimization or budgets enabled, the report's `game` object counts mesh instances, triangles, joints, exported channels, keys and bytes. `keys` sums the output samples across channels. `animation_bytes` counts animation data including shared time arrays once, excluding geometry, images and JSON. `file_bytes` covers the whole GLB.
+
+### Budgets and event files
+
+Use one `--budget CLIP=BYTES` per limited clip, or supply `budgets` on MCP `eval` or `export` as a map such as `{"signal":14000,"service":4000}`. Use positive integer limits in bytes. Each limit applies to the clip’s encoded animation buffers. A budget alone checks dense output. Add optimization to check reduced output. Unknown names fail. `BUDGET_EXCEEDED` stops the export before writing files.
+
+A `.json` report uses `motiva.report/1`. A separate `.events.json` file follows [motiva.events/1](contracts/events.schema.json). It sets `time_unit` to `"s"` and lists all clips with their names, durations, loop flags and ordered markers. Use it when an importer drops glTF `extras`. A player can dispatch each crossed marker even when a frame spans several events. Split the interval at each loop boundary and reset the event clock when switching clips.
 
 ## Sampling and limits
 
 The evaluator is continuous. Export samples that motion at the requested fps and keeps authored keys and spring extrema between frames. It subdivides fast scalar rotations to limit the sum of their angular travel per joint to 120° per interval. This preserves long and negative turns during quaternion interpolation. GLB playback uses linear translations and shortest-arc quaternion interpolation, so there can be small differences between frames. Raise fps for fast mechanical action. Authored times and spring peaks on a channel must remain distinct at glTF float32 precision.
 
-Motion files allow 128,000 characters, 256 joints and 16,000 scalar keys after expansion. Durations range from .001 to 600 seconds, with integer fps from 1 to 240. The bake budget is 120,000 channel samples per clip and 120,000 joint samples across clips. A piston supports 1–1,000 cycles. A spring supports 1–12 cycles with damping from 1 to 40.
+Motion files allow 128,000 characters, 256 joints and 16,000 keys. Sequence definitions and expanded copies count toward the key budget, including copied markers. Durations range from .001 to 600 seconds, with integer fps from 1 to 240. The bake budget is 120,000 channel samples per clip and 120,000 joint samples across clips. A piston supports 1–1,000 cycles. A spring supports 1–12 cycles with damping from 1 to 40.
 
 Use static, single-scene GLB 2.0 with embedded geometry and images. A standalone Sculta file is compiled locally with `sculta eval --scene --no-fs`. For a design requiring file imports, first export a full named scene from Sculta. For textured models, finish the static scene in Patina before the final motion export.

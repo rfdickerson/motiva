@@ -21,7 +21,7 @@
 <div class="eyebrow">On this page</div>
 <a href="#three-independent-tools" class="h2">Three independent tools</a>
 <a href="#shipped-in-v0-2" class="h2">Shipped in v0.2</a>
-<a href="#planned-milestones" class="h2">Planned milestones</a>
+<a href="#completed-milestones" class="h2">Completed milestones</a>
 <a href="#v0-3-reliable-model-imports" class="h3">v0.3 · Reliable model imports</a>
 <a href="#v0-4-reusable-rigs-across-revisions" class="h3">v0.4 · Reusable rigs across revisions</a>
 <a href="#v0-5-motion-composition" class="h3">v0.5 · Motion composition</a>
@@ -33,14 +33,15 @@
 </aside>
 <article>
 <h1>Motiva roadmap to v1.0</h1>
+<p><strong>Delivered in <a href="https://github.com/rfdickerson/motiva/releases/tag/v1.0.0">Motiva 1.0.0</a>.</strong> The milestones below were implemented together for the first stable release. Read the <a href="demos/RELEASE.md">verification report</a> for the measured results and the <a href="demos/COMPATIBILITY.md">compatibility policy</a> for the 1.x guarantees.</p>
 <p><strong>The v1.0 goal</strong> is to let an agent animate a rigid game asset, revise its model or finish, and rebuild the same clips from files in version control. A player should be able to run those clips in a game without installing any authoring tools.</p>
 <h2 id="three-independent-tools">Three independent tools</h2>
 <p>The recommended stack is <a href="https://github.com/wrong-nebula/sculta">Sculta</a> for modeling, <a href="https://github.com/rfdickerson/patina">Patina</a> for texturing and Motiva for animation. The shared input is a static GLB with separate moving parts, predictable names and useful pivots. Each tool owns its own source files and release schedule.</p>
 <p>Every milestone needs two paths through the tests. The standalone path starts with a GLB from another modeler and runs with both companion tools absent. The integration path builds a Sculta assembly, textures it in Patina and reuses the original motion on the textured model. Optional metadata can improve matching. A supported GLB must still work without it.</p>
 <h2 id="shipped-in-v0-2">Shipped in v0.2</h2>
-<p>The <a href="demos/REFERENCE.md">motion language</a> supports hierarchical rigid joints, reusable poses, mechanical motions, easing, springs, two-link IK and baked flight and contact with a horizontal plane. The CLI and <a href="demos/AGENT_GUIDE.md">12 MCP tools</a> support inspection, editing, previews and export. Key reduction currently checks <strong>local</strong> transforms at the original sample times. Game playback and world-space contact accuracy are separate checks on the way to v1.0.</p>
-<h2 id="planned-milestones">Planned milestones</h2>
-<p>The milestones below propose a release order and a test for each release. Dates are open.</p>
+<p>The <a href="demos/REFERENCE.md">motion language</a> supports hierarchical rigid joints, reusable poses, mechanical motions, easing, springs, two-link IK and baked flight and contact with a horizontal plane. At v0.2 the CLI and 12 MCP tools supported inspection, editing, previews and export. Key reduction checked <strong>local</strong> transforms at the original sample times. Version 1.0 adds world-space checks, game playback tests and a thirteenth <a href="demos/AGENT_GUIDE.md">MCP tool</a> for model preflight.</p>
+<h2 id="completed-milestones">Completed milestones</h2>
+<p>The original milestone numbers identify groups of work. Each release check below passed for v1.0.0.</p>
 <h3 id="v0-3-reliable-model-imports">v0.3 · Reliable model imports</h3>
 <p>Add a preflight report for names, units, pivots, unsupported data and ambiguous bindings. Return the same diagnostic codes through the CLI and MCP so an agent can fix a model before writing files.</p>
 <p><strong>Release check.</strong> Import static fixtures from Blender and a second independent exporter with no Sculta metadata. Verify rest transforms, shared mesh instances and embedded image bytes. A duplicate name must yield usable paths or a precise instruction to rename the parts.</p>

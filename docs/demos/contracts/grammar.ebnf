@@ -1,0 +1,21 @@
+(* Motiva 1. Whitespace and # comments outside strings are insignificant.
+   Logical lines may span bracketed expressions and calls. *)
+program     = { statement, newline } ;
+statement   = name, "=", ( "joint", arguments | expression )
+            | ( "units" | "pose" | "sequence" | "clip" | "play" | "use" | "mark" ), arguments
+            | name, "|", motion, { "|", motion } ;
+motion      = ( "spin" | "screw" | "piston" | "hinge" | "slide"
+              | "rot" | "move" | "ik" | "ballistic" | "secondary" ), arguments ;
+arguments   = "(", [ argument, { ",", argument }, [ "," ] ], ")" ;
+argument    = [ name, "=" ], expression ;
+expression  = term, { ( "+" | "-" ), term } ;
+term        = factor, { ( "*" | "/" ), factor } ;
+factor      = ( "+" | "-" ), factor | number | string | name
+            | "(", [ expressions ], ")" | "[", [ expressions ], "]"
+            | function, arguments ;
+expressions = expression, { ",", expression }, [ "," ] ;
+function    = "anchor" | "event" | "spring" | "sin" | "cos" | "radians" | "sqrt" ;
+name        = ? UTF-8 identifier ? ;
+number      = ? finite decimal number with optional exponent ? ;
+string      = ? single- or double-quoted string literal ? ;
+newline     = ? logical newline or end of final statement ? ;

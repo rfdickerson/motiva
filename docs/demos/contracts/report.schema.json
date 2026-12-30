@@ -1,0 +1,177 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:motiva:report:1",
+  "title": "motiva.report/1",
+  "type": "object",
+  "required": [
+    "schema",
+    "source",
+    "units",
+    "up",
+    "parts",
+    "bound",
+    "poses",
+    "sequences",
+    "joints",
+    "clips",
+    "warnings"
+  ],
+  "properties": {
+    "schema": {"const": "motiva.report/1"},
+    "source": {"type": "string", "minLength": 1},
+    "units": {"enum": ["m", "mm", "cm", "in", "ft"]},
+    "up": {"const": "z"},
+    "parts": {"type": "integer", "minimum": 1},
+    "bound": {"type": "integer", "minimum": 0},
+    "poses": {"type": "array", "items": {"type": "string", "minLength": 1}},
+    "sequences": {"type": "array", "items": {"type": "string", "minLength": 1}},
+    "joints": {"type": "array", "items": {"$ref": "#/$defs/joint"}},
+    "clips": {"type": "array", "items": {"$ref": "#/$defs/clip"}},
+    "warnings": {"type": "array", "items": {"type": "string", "minLength": 1}},
+    "paths": {
+      "type": "array",
+      "items": {"type": "string", "minLength": 1},
+      "uniqueItems": true,
+      "minItems": 1,
+      "maxItems": 6
+    },
+    "dry_run": {"type": "boolean"},
+    "preview": {
+      "type": "object",
+      "required": ["clip", "times", "view", "size"],
+      "properties": {
+        "clip": {"type": "string", "minLength": 1},
+        "times": {"type": "array", "items": {"type": "number", "minimum": 0}, "minItems": 1, "maxItems": 8},
+        "view": {"type": "string", "minLength": 1},
+        "size": {"type": "integer", "minimum": 1}
+      },
+      "additionalProperties": false
+    },
+    "game": {"$ref": "#/$defs/game"},
+    "ik_playback": {"type": "array", "items": {"$ref": "#/$defs/playback"}, "minItems": 1},
+    "budgets": {
+      "type": "object",
+      "additionalProperties": {"type": "integer", "minimum": 1},
+      "minProperties": 1
+    }
+  },
+  "additionalProperties": false,
+  "dependentRequired": {"ik_playback": ["game"], "budgets": ["game"]},
+  "$defs": {
+    "joint": {
+      "type": "object",
+      "required": ["name", "parent", "parts", "pivot"],
+      "properties": {
+        "name": {"type": "string", "minLength": 1},
+        "parent": {"type": ["string", "null"]},
+        "parts": {"type": "integer", "minimum": 0},
+        "pivot": {"type": "array", "items": {"type": "number"}, "minItems": 3, "maxItems": 3}
+      },
+      "additionalProperties": false
+    },
+    "clip": {
+      "type": "object",
+      "required": ["name", "duration", "loop", "markers", "fps", "samples", "channels", "motions", "ik"],
+      "properties": {
+        "name": {"type": "string", "minLength": 1},
+        "duration": {"type": "number", "exclusiveMinimum": 0},
+        "loop": {"type": "boolean"},
+        "markers": {"type": "array", "items": {"$ref": "#/$defs/marker"}},
+        "fps": {"type": "integer", "minimum": 1, "maximum": 240},
+        "samples": {"type": "integer", "minimum": 1},
+        "channels": {"type": "integer", "minimum": 0},
+        "motions": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true},
+        "ik": {"type": "array", "items": {"$ref": "#/$defs/ik"}}
+      },
+      "additionalProperties": false
+    },
+    "ik": {
+      "type": "object",
+      "required": ["root", "mid", "tip", "max_error", "worst_time", "worst_frame", "limiting_joint", "reason"],
+      "properties": {
+        "root": {"type": "string", "minLength": 1},
+        "mid": {"type": "string", "minLength": 1},
+        "tip": {"type": "string", "minLength": 1},
+        "max_error": {"type": "number", "minimum": 0},
+        "worst_time": {"type": "number", "minimum": 0},
+        "worst_frame": {"type": "number", "minimum": 0},
+        "limiting_joint": {"type": ["string", "null"]},
+        "reason": {"type": ["string", "null"]},
+        "target_joint": {"type": "string", "minLength": 1},
+        "angles_deg": {
+          "type": "object",
+          "additionalProperties": {"type": "number"},
+          "minProperties": 2,
+          "maxProperties": 2
+        }
+      },
+      "additionalProperties": false
+    },
+    "marker": {
+      "type": "object",
+      "required": ["name", "time"],
+      "properties": {
+        "name": {"type": "string", "minLength": 1},
+        "time": {"type": "number", "minimum": 0},
+        "speed_m_s": {"type": "number", "minimum": 0},
+        "settled": {"type": "boolean"}
+      },
+      "additionalProperties": false,
+      "dependentRequired": {"speed_m_s": ["settled"], "settled": ["speed_m_s"]}
+    },
+    "game": {
+      "type": "object",
+      "required": [
+        "file_bytes",
+        "triangles",
+        "meshes",
+        "joints",
+        "animation_bytes",
+        "keys",
+        "channels",
+        "clips"
+      ],
+      "properties": {
+        "file_bytes": {"type": "integer", "minimum": 1},
+        "triangles": {"type": "integer", "minimum": 0},
+        "meshes": {"type": "integer", "minimum": 1},
+        "joints": {"type": "integer", "minimum": 1},
+        "animation_bytes": {"type": "integer", "minimum": 1},
+        "keys": {"type": "integer", "minimum": 1},
+        "channels": {"type": "integer", "minimum": 1},
+        "clips": {"type": "array", "items": {"$ref": "#/$defs/encodedClip"}, "minItems": 1}
+      },
+      "additionalProperties": false
+    },
+    "encodedClip": {
+      "type": "object",
+      "required": ["name", "duration", "loop", "markers", "fps", "animation_bytes", "keys", "channels"],
+      "properties": {
+        "name": {"type": "string", "minLength": 1},
+        "duration": {"type": "number", "exclusiveMinimum": 0},
+        "loop": {"type": "boolean"},
+        "markers": {"type": "array", "items": {"$ref": "#/$defs/marker"}},
+        "fps": {"type": "integer", "minimum": 1, "maximum": 240},
+        "animation_bytes": {"type": "integer", "minimum": 1},
+        "keys": {"type": "integer", "minimum": 1},
+        "channels": {"type": "integer", "minimum": 1}
+      },
+      "additionalProperties": false
+    },
+    "playback": {
+      "type": "object",
+      "required": ["clip", "tip", "hz", "samples", "units", "max_error", "worst_time", "worst_frame"],
+      "properties": {
+        "clip": {"type": "string", "minLength": 1},
+        "tip": {"type": "string", "minLength": 1},
+        "hz": {"type": "integer", "minimum": 1},
+        "samples": {"type": "integer", "minimum": 1},
+        "units": {"enum": ["m", "mm", "cm", "in", "ft"]},
+        "max_error": {"type": "number", "minimum": 0},
+        "worst_time": {"type": "number", "minimum": 0},
+        "worst_frame": {"type": "number", "minimum": 0}
+      },
+      "additionalProperties": false
+    }
+  }
+}
