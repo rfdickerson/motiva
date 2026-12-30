@@ -1,0 +1,21 @@
+{
+  "schema": "motiva.events/1",
+  "time_unit": "s",
+  "clips": [
+    {
+      "name": "greet",
+      "duration": 5.0,
+      "loop": true,
+      "markers": [
+        {
+          "name": "hello",
+          "time": 1.12
+        },
+        {
+          "name": "nod",
+          "time": 2.23
+        }
+      ]
+    }
+  ]
+}

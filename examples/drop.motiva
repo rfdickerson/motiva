@@ -1,0 +1,7 @@
+# Dock 07 • velocity in m/s, spin in degrees/s.
+# The centre of the four rubber boots is the Sculta group pivot.
+units("m")
+pod = joint("Dock/Pod")
+clip("drop", duration=3.2, fps=30)
+pod | ballistic(velocity=(-1,0,.25), floor=.18, start=.15,
+    spin=140, restitution=.49, friction=.24)

@@ -1,0 +1,67 @@
+{
+  "schema": "motiva.events/1",
+  "time_unit": "s",
+  "clips": [
+    {
+      "name": "drop",
+      "duration": 3.2,
+      "loop": false,
+      "markers": [
+        {
+          "name": "pod-impact-1",
+          "time": 0.7290723420997437,
+          "speed_m_s": 5.430699675998485,
+          "settled": false
+        },
+        {
+          "name": "pod-impact-2",
+          "time": 1.4598086899405185,
+          "speed_m_s": 3.5842617861590007,
+          "settled": false
+        },
+        {
+          "name": "pod-impact-3",
+          "time": 1.94209467951543,
+          "speed_m_s": 2.3656127788649406,
+          "settled": false
+        },
+        {
+          "name": "pod-impact-4",
+          "time": 2.2604034326348716,
+          "speed_m_s": 1.5613044340508608,
+          "settled": false
+        },
+        {
+          "name": "pod-impact-5",
+          "time": 2.470487209693703,
+          "speed_m_s": 1.0304609264735682,
+          "settled": false
+        },
+        {
+          "name": "pod-impact-6",
+          "time": 2.609142502552532,
+          "speed_m_s": 0.6801042114725551,
+          "settled": false
+        },
+        {
+          "name": "pod-impact-7",
+          "time": 2.7006549958393586,
+          "speed_m_s": 0.44886877957188637,
+          "settled": false
+        },
+        {
+          "name": "pod-impact-8",
+          "time": 2.7610532414086646,
+          "speed_m_s": 0.29625339451744503,
+          "settled": false
+        },
+        {
+          "name": "pod-impact-9",
+          "time": 2.8009160834844065,
+          "speed_m_s": 0.19552724038151373,
+          "settled": true
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:motiva:export:1",
+  "title": "motiva.export/1",
+  "type": "object",
+  "required": ["schema", "paths"],
+  "properties": {
+    "schema": {"const": "motiva.export/1"},
+    "paths": {
+      "type": "array",
+      "items": {"type": "string", "minLength": 1},
+      "uniqueItems": true,
+      "minItems": 1,
+      "maxItems": 6
+    },
+    "game": {"$ref": "#/$defs/game"},
+    "ik_playback": {"type": "array", "items": {"$ref": "#/$defs/playback"}, "minItems": 1},
+    "budgets": {
+      "type": "object",
+      "additionalProperties": {"type": "integer", "minimum": 1},
+      "minProperties": 1
+    }
+  },
+  "additionalProperties": false,
+  "dependentRequired": {"ik_playback": ["game"], "budgets": ["game"]},
+  "$defs": {
+    "marker": {
+      "type": "object",
+      "required": ["name", "time"],
+      "properties": {
+        "name": {"type": "string", "minLength": 1},
+        "time": {"type": "number", "minimum": 0},
+        "speed_m_s": {"type": "number", "minimum": 0},
+        "settled": {"type": "boolean"}
+      },
+      "additionalProperties": false,
+      "dependentRequired": {"speed_m_s": ["settled"], "settled": ["speed_m_s"]}
+    },
+    "game": {
+      "type": "object",
+      "required": [
+        "file_bytes",
+        "triangles",
+        "meshes",
+        "joints",
+        "animation_bytes",
+        "keys",
+        "channels",
+        "clips"
+      ],
+      "properties": {
+        "file_bytes": {"type": "integer", "minimum": 1},
+        "triangles": {"type": "integer", "minimum": 0},
+        "meshes": {"type": "integer", "minimum": 1},
+        "joints": {"type": "integer", "minimum": 1},
+        "animation_bytes": {"type": "integer", "minimum": 1},
+        "keys": {"type": "integer", "minimum": 1},
+        "channels": {"type": "integer", "minimum": 1},
+        "clips": {"type": "array", "items": {"$ref": "#/$defs/encodedClip"}, "minItems": 1}
+      },
+      "additionalProperties": false
+    },
+    "encodedClip": {
+      "type": "object",
+      "required": ["name", "duration", "loop", "markers", "fps", "animation_bytes", "keys", "channels"],
+      "properties": {
+        "name": {"type": "string", "minLength": 1},
+        "duration": {"type": "number", "exclusiveMinimum": 0},
+        "loop": {"type": "boolean"},
+        "markers": {"type": "array", "items": {"$ref": "#/$defs/marker"}},
+        "fps": {"type": "integer", "minimum": 1, "maximum": 240},
+        "animation_bytes": {"type": "integer", "minimum": 1},
+        "keys": {"type": "integer", "minimum": 1},
+        "channels": {"type": "integer", "minimum": 1}
+      },
+      "additionalProperties": false
+    },
+    "playback": {
+      "type": "object",
+      "required": ["clip", "tip", "hz", "samples", "units", "max_error", "worst_time", "worst_frame"],
+      "properties": {
+        "clip": {"type": "string", "minLength": 1},
+        "tip": {"type": "string", "minLength": 1},
+        "hz": {"type": "integer", "minimum": 1},
+        "samples": {"type": "integer", "minimum": 1},
+        "units": {"enum": ["m", "mm", "cm", "in", "ft"]},
+        "max_error": {"type": "number", "minimum": 0},
+        "worst_time": {"type": "number", "minimum": 0},
+        "worst_frame": {"type": "number", "minimum": 0}
+      },
+      "additionalProperties": false
+    }
+  }
+}

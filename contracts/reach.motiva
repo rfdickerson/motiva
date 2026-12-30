@@ -1,0 +1,14 @@
+# tests/fixtures/assimp.glb or blender.glb
+units("m")
+base = joint("West")
+elbow = joint(parent=base, pivot=anchor("Rotor", at="origin"))
+tool = joint("East", parent=elbow)
+guide = joint(pivot=(1,2.5,3))
+clip("trace", 1)
+guide | slide(x, distance=.08)
+tool | ik(target_joint=guide, target=(0,0,0), pole=(2,2,3),
+          axes=(z,z), limits=((-170,170),(-170,170)))
+mark("end", at=1)
+
+clip("stop", 1)
+tool | ik(target=(1,5,3), pole=(2,2,3), unreachable="clamp")

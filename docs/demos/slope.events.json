@@ -1,0 +1,43 @@
+{
+  "schema": "motiva.events/1",
+  "time_unit": "s",
+  "clips": [
+    {
+      "name": "slope",
+      "duration": 2.6,
+      "loop": false,
+      "markers": [
+        {
+          "name": "pod-impact-1",
+          "time": 0.781165182169349,
+          "speed_m_s": 4.986195815785983,
+          "settled": false
+        },
+        {
+          "name": "pod-impact-2",
+          "time": 1.2819459281513308,
+          "speed_m_s": 2.393373991577272,
+          "settled": false
+        },
+        {
+          "name": "pod-impact-3",
+          "time": 1.522320686222682,
+          "speed_m_s": 1.1488195159570904,
+          "settled": false
+        },
+        {
+          "name": "pod-impact-4",
+          "time": 1.6377005700969305,
+          "speed_m_s": 0.5514333676594034,
+          "settled": false
+        },
+        {
+          "name": "pod-impact-5",
+          "time": 1.6930829143565698,
+          "speed_m_s": 0.26468801647651363,
+          "settled": true
+        }
+      ]
+    }
+  ]
+}

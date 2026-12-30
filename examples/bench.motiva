@@ -1,0 +1,25 @@
+# Pip • two strikes on a brass blank
+units("mm")
+
+# Sculta stores the three rotary pivots on the groups. The ram's pivot
+# follows the die face, so sampling it reports the working height.
+wheel = joint("Pip/Flywheel")
+lever = joint("Pip/Handle")
+spindle = joint("Pip/Spindle")
+ram = joint("Pip/Ram", pivot=anchor("die", at="base"))
+
+clip("stamp", duration=4, fps=30, loop=True)
+lever | hinge(y, angle=64, start=.05, end=.5, ease="sine")
+wheel | spin(y, turns=2, start=.2, end=3.8, ease="ease_in_out")
+
+# Two turns seat the spindle 16 mm deeper. Back it out after the second strike.
+spindle | screw(z, pitch=8, turns=[(0,0), (1,-2), (3,-2), (4,0)])
+
+# At full travel, the die face at 91 mm meets the blank at 47 mm.
+ram | piston(z, stroke=-44, cycles=2, start=.4, end=3.6, dwell=.4,
+    ease="ease_in", return_ease="ease_out")
+mark("first-strike", at=1)
+mark("second-strike", at=2.6)
+
+# Release the clutch. The second rotation adds to the first and settles at home.
+lever | hinge(y, angle=-64, start=3.05, end=4, ease=spring(cycles=2, damping=7))

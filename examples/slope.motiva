@@ -1,0 +1,16 @@
+# Dock 07 • a tilted catch after a short throw.
+units("m")
+pod = joint("Dock/Pod")
+tilt = radians(13)
+s = sin(tilt)
+c = cos(tilt)
+# The soles sit 0.5 m below the pivot and 0.4 m either side of centre.
+left = -.4*c - .5*s
+right = .4*c - .5*s
+high = .4*s - .5*c
+low = -.4*s - .5*c
+feet = ("hull", [(left,-.4,high), (left,.4,high), (right,-.4,low), (right,.4,low)])
+
+clip("slope", duration=2.6, fps=30)
+pod | ballistic(velocity=(.78,0,.6), floor=.53, normal=(s,0,c), collider=feet,
+    start=.18, spin=172, restitution=.48, friction=.49)

@@ -1,0 +1,16 @@
+# Set cycle once. Each strike, its mark and the clutch release move together.
+units("mm")
+wheel = joint("Pip/Flywheel")
+lever = joint("Pip/Handle")
+ram = joint("Pip/Ram", pivot=anchor("die", at="base"))
+
+cycle = 1.6
+sequence("stroke", duration=1)
+wheel | spin(y, turns=1, ease="sine")
+ram | piston(z, stroke=-44, dwell=.25, ease="ease_in", return_ease="ease_out")
+mark("strike", at=.375)
+
+clip("stamp", duration=.8+cycle*2, loop=True)
+use("stroke", at=.4, repeat=2, period=cycle)
+lever | hinge(y, angle=64, end=event("strike"))
+lever | hinge(y, angle=-64, start=event("strike", 2)+.25*cycle, ease=spring())

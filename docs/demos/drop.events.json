@@ -1,0 +1,49 @@
+{
+  "schema": "motiva.events/1",
+  "time_unit": "s",
+  "clips": [
+    {
+      "name": "drop",
+      "duration": 3.2,
+      "loop": false,
+      "markers": [
+        {
+          "name": "pod-impact-1",
+          "time": 0.7290723420997437,
+          "speed_m_s": 5.430699675998485,
+          "settled": false
+        },
+        {
+          "name": "pod-impact-2",
+          "time": 1.2715887215572885,
+          "speed_m_s": 2.661042841239258,
+          "settled": false
+        },
+        {
+          "name": "pod-impact-3",
+          "time": 1.5374217474914855,
+          "speed_m_s": 1.3039109922072363,
+          "settled": false
+        },
+        {
+          "name": "pod-impact-4",
+          "time": 1.667679930199242,
+          "speed_m_s": 0.6389163861815458,
+          "settled": false
+        },
+        {
+          "name": "pod-impact-5",
+          "time": 1.7315064397260427,
+          "speed_m_s": 0.3130690292289574,
+          "settled": false
+        },
+        {
+          "name": "pod-impact-6",
+          "time": 1.762781429394175,
+          "speed_m_s": 0.15340382432218913,
+          "settled": true
+        }
+      ]
+    }
+  ]
+}

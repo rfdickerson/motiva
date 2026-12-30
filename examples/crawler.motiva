@@ -1,0 +1,38 @@
+# Seabed Crawler • Inspect a patch of sand
+# The camera and sampling arm face -Y. Use the rear-iso view.
+units("m")
+
+# The bearing, flange and anchor stay put. All three axle pins are a
+# single mesh, so the boom slews as one. The hoses travel with it.
+sweep = joint("Crawler/Sampler", pivot=anchor("base_race"),
+    exclude=["anchor_plate", "base_flange", "base_bearing", "wrist_barrel", "wrist_cuff",
+        "wrist_seal", "wrist_sleeve", "palm", "fingers", "jaw_*", "teeth"])
+
+# The original arm faces eight degrees off the centreline. Its barrel
+# is also pitched down, so the gripper spins about an oblique axis.
+yaw = radians(-8)
+tilt = radians(-32)
+axle = (cos(yaw), sin(yaw), 0)
+shaft = (sin(yaw)*sin(tilt), -cos(yaw)*sin(tilt), cos(tilt))
+pin = (-.143+.723*sin(yaw), -1.217-.723*cos(yaw), .486)
+wrist = joint(["wrist_barrel", "wrist_cuff", "wrist_seal"], parent=sweep, pivot=pin)
+tool = joint(["wrist_sleeve", "palm", "fingers", "jaw_*", "teeth"], parent=wrist, pivot=pin)
+lights = joint(["lamp_barrels", "lamp_gaskets", "lamp_bezels", "lamp_inner",
+    "lens_studs", "reflectors", "emitters"], pivot=(0,-.981,.752))
+focus = joint(["focus_ring", "focus_groove", "iris", "aperture"], pivot=(0,-1.176,.783))
+
+clip("survey", duration=5, fps=30, loop=True)
+# Light the ground, lift for clearance and slew to the sample.
+lights | rot(x, [(0,0), (.7,-11), (1.12,-8), (2.04,4), (3.03,4), (4.13,-10), (4.88,0)])
+sweep | rot(z, [(0,0), (.28,-4), (1.7,41), (2.76,41), (4.27,-20), (5,0)], ease="smoother")
+wrist | rot(axle, [(0,0), (.64,-28), (1.31,-28), (2.05,3), (2.81,3),
+    (3.51,-33), (4.07,-33), (4.89,0)], ease="sine")
+mark("lower", at=2.05)
+
+# Index the forceps, refocus twice, then retract over the other side.
+tool | rot(shaft, [(0,0), (.89,0), (1.68,72), (2.04,72), (2.65,16),
+    (3.56,-56), (4.1,-56), (4.93,0)])
+# A quarter turn advances the camera lens 9 mm towards the sample.
+focus | screw(y, pitch=.036, turns=[(0,0), (1.66,0), (1.97,-.25), (2.17,-.11),
+    (2.37,-.22), (2.78,-.22), (3.53,0)], ease="ease_in_out")
+mark("measure", at=2.37)

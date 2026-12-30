@@ -1,0 +1,30 @@
+# tests/fixtures/blender.glb or assimp.glb
+units("m")
+hub = joint("Rotor", exclude="East")
+vane = joint("Rotor/East", parent=hub, pivot=anchor("East", at="origin"))
+angle = radians(15)
+direction = (cos(angle), sin(angle), 0)
+travel = sqrt(.01) / 2
+pose("up", [(vane, (0,45,0), (0,0,.1))])
+
+sequence("stroke", 1)
+hub | spin(z)
+vane | piston(direction, stroke=travel, ease="ease_in", return_ease="ease_out")
+mark("peak", at=.5)
+
+clip("cycle", 2, loop=True)
+use("stroke", repeat=2)
+vane | hinge(y, 30, end=event("peak")) | hinge(y, -30, start=event("peak",2))
+
+clip("fold", 1, loop=True)
+play([(0,"rest"), (.5,"up"), (1,"rest")], ease="sine")
+
+clip("slide", 2)
+hub | screw(y, turns=.5, pitch=.02)
+hub | slide(x, distance=.2)
+vane | rot(x, [(0,0), (1,60)], ease=spring())
+vane | secondary(z, source_axis=y)
+vane | move(y, [(0,0), (2,-.05)])
+
+clip("drop", 2)
+hub | ballistic(floor=.2, collider=("box", (.25,2.5,.25)), normal=(.1,0,1))

@@ -1,0 +1,25 @@
+{
+  "schema": "motiva.events/1",
+  "time_unit": "s",
+  "clips": [
+    {
+      "name": "reach",
+      "duration": 5.0,
+      "loop": true,
+      "markers": [
+        {
+          "name": "top",
+          "time": 1.7
+        },
+        {
+          "name": "bottom",
+          "time": 2.8
+        },
+        {
+          "name": "release",
+          "time": 3.35
+        }
+      ]
+    }
+  ]
+}

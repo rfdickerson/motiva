@@ -1,0 +1,17 @@
+{
+  "schema": "motiva.events/1",
+  "time_unit": "s",
+  "clips": [
+    {
+      "name": "antenna",
+      "duration": 3.0,
+      "loop": false,
+      "markers": [
+        {
+          "name": "brake",
+          "time": 0.82
+        }
+      ]
+    }
+  ]
+}

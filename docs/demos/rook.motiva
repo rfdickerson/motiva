@@ -1,0 +1,59 @@
+# Rook-12 • Two tools, one operator
+units("m")
+
+# The cables travel with the slew ring. The head tilts at the gimbal.
+bearing = joint(["swivel_*", "slew_boot", "mast*", "neck_cables", "supply_cable", "gimbal*"],
+    pivot=anchor("swivel_ring"))
+head = joint(["head_*", "visor*", "brow_*", "optic_*", "focus_index", "sensor_*",
+    "speaker_slots", "temple_*", "occipital_*", "neck_socket", "antenna_anchor"],
+    parent=bearing, pivot=anchor("gimbal"))
+whip = joint("antenna_*", exclude="antenna_anchor", parent=head, pivot=(.27032,.15394,2.07057))
+
+# Opposite trunnions, each driving its own tool.
+probe = joint(["probe_lift*", "probe_joint", "probe_endcap", "probe_hex"], pivot=anchor("shoulder_caps"))
+elbow = joint(["probe_forearm", "probe_facing", "probe_vent", "probe_rod", "probe_gland",
+    "probe_harness", "probe_aux_feed", "probe_knuckle", "probe_cap", "probe_insulator"],
+    parent=probe, pivot=anchor("probe_joint"))
+lamp = joint(["probe_tip", "probe_bezel", "probe_seal", "probe_glass", "probe_light", "probe_hood"],
+    parent=elbow, pivot=anchor("probe_knuckle"))
+boom = joint(["long_link*", "link_screws", "grabber_*", "elbow_*"], pivot=anchor("shoulder_caps"))
+claw = joint("claw_*", parent=boom, pivot=anchor("grabber_wrist"))
+
+# Battery hatch and captive release clips share paired horizontal hinges.
+hatch = joint(["chest_*", "label_gasket", "door_*"], exclude=["chest_gasket", "chest_clips"],
+    pivot=anchor("lower_hinges"))
+clips = joint("chest_clips", parent=hatch, pivot=anchor("chest_pins"))
+
+clip("signal", duration=5, fps=30, loop=True)
+# Turn to the scanner. The aerial trails the change of direction.
+bearing | rot(z, [(0,0), (.19,-5), (.8,36), (1.03,32), (1.69,32),
+    (2.59,-48), (2.86,-44), (3.62,-44), (4.55,4), (4.96,0)], ease="sine")
+head | rot(x, [(0,0), (.3,-1), (.93,-17), (1.25,-10), (1.65,-16),
+    (2.21,0), (2.74,-14), (3.04,-7), (3.69,-12), (4.28,0), (4.86,0)])
+whip | rot(y, [(0,0), (.34,5), (.79,-14), (1.04,5), (1.28,-3), (1.54,0),
+    (1.98,-12), (2.57,5), (2.84,-9), (3.04,4), (3.29,0),
+    (3.98,5), (4.51,-9), (4.71,4), (4.94,0)], ease="sine")
+
+# The work light swings out. A second hinge keeps the beam on the subject.
+probe | rot(x, [(0,0), (.34,6), (.97,-51), (1.57,-51), (2.35,4), (2.77,0)])
+elbow | rot(x, [(0,0), (.41,0), (1.08,43), (1.48,35), (2.4,0), (2.85,0)])
+lamp | rot(x, [(0,0), (.53,7), (1.02,16), (1.39,-4), (1.76,15),
+    (2.19,0), (2.63,3), (2.94,0)])
+mark("scan", at=1.39)
+
+# Lift, roll the wrist, and lower the claw as the scanner stows.
+boom | rot(x, [(0,0), (1.96,0), (2.22,-5), (2.98,42), (3.22,39),
+    (3.66,39), (4.49,-3), (4.87,0)], ease="sine")
+claw | rot(y, [(0,0), (2.46,0), (2.89,-24), (3.41,94), (3.63,87), (4.37,0)])
+mark("present", at=3.41)
+
+clip("service", duration=4, fps=30, loop=True)
+# Lift both catches before opening the door. Inspect, close, then relatch.
+bearing | rot(z, [(0,0), (.65,-14), (2.74,-14), (3.86,0)])
+head | rot(x, [(0,0), (.49,-10), (1.44,-22), (2.48,-22), (3.61,0), (3.96,0)])
+clips | hinge(x, angle=61, start=.14, end=.45, ease="ease_out")
+hatch | hinge(x, angle=-76, start=.51, end=1.51, ease="smoother")
+hatch | hinge(x, angle=76, start=2.35, end=3.26, ease="smoother")
+clips | hinge(x, angle=-61, start=3.37, end=3.65, ease="ease_in")
+mark("open", at=1.51)
+mark("latched", at=3.65)

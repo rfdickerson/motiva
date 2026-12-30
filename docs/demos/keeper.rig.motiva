@@ -1,0 +1,19 @@
+# Harbor Keeper • Quayside greeting
+# The ankle rods telescope inside the knee yokes. Boots stay on the pier.
+units("mm")
+spring = joint(["upper_legs", "knee_*", "pelvis", "waist"], pivot=(0,0,256))
+
+# Both arms are cast as pairs. Their shoulder bearings share one X axis.
+torso = joint("Engine", parent=spring, pivot=(0,0,456),
+    exclude=["pelvis", "waist", "elbow_*", "ram_*", "wrist*", "finger*", "thumb*"])
+arms = joint(["Lift", "Rest", "elbow_*", "ram_*", "wrist*", "finger*", "thumb*"],
+    parent=torso, pivot=anchor("Keeper/Lift", at="origin"))
+
+# The helmet nods about the line through the two hose couplings.
+# These axes include the helmet's (-4,-10,26) degree rest orientation.
+hinge = (.885139, .431711, .173648)
+sight = (-.426416, .901915, -.068697)
+helmet = joint("Keeper/Head", parent=torso, pivot=(37.79,7.62,978.22),
+    exclude=["iris_leaves", "iris_pins", "focus_ring", "objective*", "sensor"])
+iris = joint(["iris_leaves", "iris_pins", "focus_ring"], parent=helmet, pivot=anchor("Keeper/Head", at="origin"))
+lens = joint(["objective*", "sensor"], parent=helmet, pivot=anchor("Keeper/Head", at="origin"))

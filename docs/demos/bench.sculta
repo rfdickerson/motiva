@@ -1,0 +1,77 @@
+# Pip • tabletop stamping press. Millimetres, Z up, operator at +Y.
+units("mm")
+
+def sea(p) = p | mat("Deep teal", color=(.07,.43,.44), metallic=.22, roughness=.37)
+def red(p) = p | mat("Vermilion", color=(.90,.22,.09), metallic=.16, roughness=.32)
+def cream(p) = p | mat("Vanilla", color=(.95,.83,.62), metallic=.10, roughness=.39)
+def gold(p) = p | mat("Saffron", color=(1,.64,.06), metallic=.32, roughness=.34)
+def alloy(p) = p | mat("Satin steel", color=(.57,.64,.69), metallic=.82, roughness=.34)
+def ink(p) = p | mat("Graphite", color=(.092,.135,.166), metallic=.28, roughness=.46)
+def light(p) = p | mat("Pilot", color=(.7,1,.91), emissive=(.29,.98,.85), emissive_strength=1.4)
+
+def rounded(p,b) = p | bevel(outer_rim,b,segs=3) | smooth(49)
+def cast(w,d,h,r,b) = rounded(extrude2d(rect2d(w,d,r=r,segs=5),-h/2,h/2),b)
+def disc(r,h,b=1) = rounded(cyl(r,h,segs=40),b)
+def forward(p) = p | rot(-90,0,0)
+def frame(p) = p | group("Pip/Frame")
+
+# Foot pads, plinth, bolster and brass blank. Work surface at Z=47.
+pads = frame(ink(disc(12,8) | move(90,42,4) | mirror(x) | mirror(y)))
+bed = frame(sea(cast(236,132,19,20,4) | move(0,0,17.5)))
+skirt = frame(cream(cast(237,133,4,21,1) | move(0,0,15)))
+bolster = frame(ink(cast(108,85,10,9,2) | move(0,11,32)))
+anvil = frame(alloy(disc(36,6) | move(0,11,40)))
+blank = frame(gold(disc(23,4) | move(0,11,45)))
+bolts = frame(alloy(cyl(4,4,segs=6) | move(45,43,38) | mirror(x)))
+
+# Twin cast pillars, a barrel bearing, and a pair of pilot lamps.
+pillars = frame(sea(cast(29,56,118,10,3) | move(85,-5,85) | mirror(x)))
+shoes = frame(ink(cast(39,67,15,10,2) | move(85,-5,34) | mirror(x)))
+ribs = frame(cream(cast(9,4,82,2,.8) | move(85,23,86) | mirror(x)))
+beam = frame(cream(cast(218,80,58,16,7) | move(0,0,169)))
+crown = frame(sea(cast(219,81,14,16,4) | move(0,0,195)))
+visor = frame(ink(forward(cast(64,31,8,15,2)) | move(0,40,170)))
+eyes = frame(light(forward(cast(7,16,3,3,1)) | move(14,45,170) | mirror(x)))
+rivets = frame(alloy(forward(cyl(3,4,segs=6)) | move(52,41,166) | mirror(x)))
+gland = frame(ink(disc(27,14,2) | move(0,11,135)))
+collar = frame(gold(disc(24,5) | move(0,11,127)))
+
+# The lowest die face is 44 mm above the blank.
+def ram(p) = p | group("Pip/Ram")
+shaft = ram(alloy(disc(15,67) | move(0,11,144.5)))
+shoe = ram(gold(cast(76,54,18,10,3) | move(0,11,103)))
+stripes = ram(ink(forward(box(6,12,1)) | rot(0,25,0) | array(4,(14,0,0)) | move(-21,38,103)))
+die = ram(ink(disc(23,5) | move(0,11,93.5)))
+
+# Front wheel, with a single light spoke and an eccentric balance weight.
+_wheel = (-85,56,169)
+def wheel(p) = forward(p) | move(-85,56,169) | group("Pip/Flywheel",pivot=_wheel)
+def spoke(a) = cast(9,37,8,4,1) | move(0,25,0) | rot(0,0,a)
+bearing = frame(ink(forward(disc(21,13)) | move(-85,45,169)))
+rim = wheel(red(pipe(48,37,13,segs=64) | smooth(44)))
+ring = wheel(cream(pipe(45,43,2,segs=64) | smooth(44) | move(0,0,6)))
+spokes = wheel(red(union([spoke(72*i) for i in range(1,5)])))
+index = wheel(cream(spoke(0)))
+hub = wheel(red(disc(14,19,2)))
+washer = wheel(ink(disc(10,3) | move(0,0,10)))
+nut = wheel(alloy(cyl(7,6,segs=6) | move(0,0,13)))
+counterweight = wheel(gold(disc(8,9) | move(0,33,7)))
+pin = wheel(ink(cyl(4,3,segs=6) | move(0,33,12)))
+
+# Front lever. Its grip swings clear of the operator-side upright.
+def handle(p) = p | rot(0,18,0) | move(85,55,169) | group("Pip/Handle",pivot=(85,55,169))
+socket = frame(ink(forward(disc(19,13)) | move(85,45,169)))
+boss = handle(sea(forward(disc(15,17,2))))
+cap = handle(alloy(forward(cyl(8,7,segs=6)) | move(0,10,0)))
+stick = handle(alloy(disc(5,54) | move(0,0,37)))
+grip = handle(red(sphere(14,segs=32,rings=18) | smooth(45) | move(0,0,65)))
+
+# 8 mm lead screw. An off-axis knob makes the turn easy to read.
+def screw(p) = p | group("Pip/Spindle",pivot=(0,0,202))
+bushing = frame(ink(disc(23,10) | move(0,0,206)))
+post = screw(alloy(disc(10,59) | move(0,0,226)))
+_path = [(10*cos(i*pi/12),10*sin(i*pi/12),200+i/3) for i in range(157)]
+thread = screw(ink(sweep(circle2d(1.5,segs=8),_path) | smooth(55)))
+tee = screw(sea(cast(78,21,11,10,3) | move(0,0,254)))
+cork = screw(gold(cyl(8,5,segs=6) | move(0,0,261)))
+knob = screw(red(disc(8,16,2) | move(-28,0,266)))

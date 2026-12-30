@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "motiva"
+version = "1.0.0"
+description = "An animation language, CLI and MCP server for rigid GLB assemblies"
+readme = "README.md"
+requires-python = ">=3.11"
+
+[project.optional-dependencies]
+preview = ["numpy>=1.24", "Pillow>=10"]
+
+[project.scripts]
+motiva = "motiva.__main__:main"
+motiva-mcp = "motiva.__main__:mcp_main"
+
+[tool.setuptools]
+packages = ["motiva"]

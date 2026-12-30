@@ -1,0 +1,16 @@
+# Rook-12 • snap to a signal, then listen for the return.
+units("m")
+bearing = joint(["swivel_*", "slew_boot", "mast*", "neck_cables", "supply_cable", "gimbal*"],
+    pivot=anchor("swivel_ring"))
+head = joint(["head_*", "visor*", "brow_*", "optic_*", "focus_index", "sensor_*",
+    "speaker_slots", "temple_*", "occipital_*", "neck_socket", "antenna_anchor"],
+    parent=bearing, pivot=anchor("gimbal"))
+whip = joint("antenna_*", exclude="antenna_anchor", parent=head, pivot=(.27032,.15394,2.07057))
+
+clip("antenna", duration=3, fps=30)
+stop = .82
+bearing | rot(z, [(0,0),(.32,8),(.96,-36)], ease="sine")
+head | rot(x, [(0,0),(.56,10,"ease_in"),(stop,-18)])
+mark("brake", at=stop)
+# The spring reads the head's angular speed. No antenna poses are keyed.
+whip | secondary(x, frequency=2.9, damping=.21, gain=1.9)

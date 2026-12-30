@@ -1,0 +1,56 @@
+name: Verify Motiva
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+env:
+  PYTHONUTF8: "1"
+jobs:
+  release:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    defaults:
+      run:
+        shell: bash
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install test dependencies
+        run: python -m pip install numpy Pillow jsonschema markdown-it-py
+      - name: Check standalone distribution before installing companion tools
+        run: |
+          python scripts/package.py
+          python scripts/check_runtime.py --standalone
+          python scripts/check_contract.py
+          python -m unittest tests.test_preflight -v
+      - name: Install verified Sculta and Patina binaries
+        run: python scripts/ci_companions.py
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - if: runner.os == 'Windows'
+        shell: pwsh
+        run: if (!(Get-Command ffprobe -ErrorAction SilentlyContinue)) { choco install ffmpeg --no-progress -y }
+      - name: Exercise CLI and MCP
+        run: |
+          python scripts/check_runtime.py
+          python scripts/check_stack.py
+          python scripts/check_contract.py --robots
+          python -m unittest discover -v
+      - name: Verify encoded game assets
+        run: |
+          python scripts/check_game.py
+          npm install --prefix build/validate --ignore-scripts --no-fund --no-audit gltf-validator@2.0.0-dev.3.10
+          node scripts/validate.cjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-checks-${{ matrix.os }}
+          path: build/check/*.json
+          if-no-files-found: error

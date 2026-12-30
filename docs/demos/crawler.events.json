@@ -1,0 +1,21 @@
+{
+  "schema": "motiva.events/1",
+  "time_unit": "s",
+  "clips": [
+    {
+      "name": "survey",
+      "duration": 5.0,
+      "loop": true,
+      "markers": [
+        {
+          "name": "lower",
+          "time": 2.05
+        },
+        {
+          "name": "measure",
+          "time": 2.37
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,711 @@
+{
+  "auto_rig": {
+    "additionalProperties": false,
+    "properties": {
+      "dry_run": {
+        "description": "Validate and return generated motion without committing.",
+        "type": "boolean"
+      },
+      "source": {
+        "description": "Open a fresh .glb or .sculta rest model.",
+        "type": "string"
+      }
+    },
+    "required": [],
+    "type": "object"
+  },
+  "create_motion": {
+    "additionalProperties": false,
+    "properties": {
+      "code": {
+        "type": "string"
+      },
+      "dry_run": {
+        "description": "Validate and return generated motion without committing.",
+        "type": "boolean"
+      },
+      "duration": {
+        "type": "number"
+      },
+      "ease": {
+        "description": "linear, ease_in, ease_out, ease_in_out, smoother, smooth or sine",
+        "type": "string"
+      },
+      "fps": {
+        "type": "integer"
+      },
+      "keyframes": {
+        "items": {
+          "additionalProperties": false,
+          "properties": {
+            "ease": {
+              "description": "linear, ease_in, ease_out, ease_in_out, smoother, smooth or sine",
+              "type": "string"
+            },
+            "pose": {
+              "type": "string"
+            },
+            "time": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "time",
+            "pose"
+          ],
+          "type": "object"
+        },
+        "maxItems": 16000,
+        "minItems": 2,
+        "type": "array"
+      },
+      "loop": {
+        "type": "boolean"
+      },
+      "name": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "name",
+      "duration"
+    ],
+    "type": "object"
+  },
+  "create_skeleton": {
+    "additionalProperties": false,
+    "properties": {
+      "dry_run": {
+        "description": "Validate and return generated motion without committing.",
+        "type": "boolean"
+      },
+      "joints": {
+        "items": {
+          "additionalProperties": false,
+          "properties": {
+            "exclude": {
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "minItems": 1,
+                  "type": "array"
+                }
+              ]
+            },
+            "name": {
+              "type": "string"
+            },
+            "parent": {
+              "type": "string"
+            },
+            "parts": {
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "minItems": 1,
+                  "type": "array"
+                }
+              ]
+            },
+            "pivot": {
+              "oneOf": [
+                {
+                  "items": {
+                    "type": "number"
+                  },
+                  "maxItems": 3,
+                  "minItems": 3,
+                  "type": "array"
+                },
+                {
+                  "enum": [
+                    "center",
+                    "base",
+                    "origin"
+                  ],
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "required": [
+            "name"
+          ],
+          "type": "object"
+        },
+        "maxItems": 256,
+        "minItems": 1,
+        "type": "array"
+      },
+      "source": {
+        "description": "Open a fresh .glb or .sculta rest model.",
+        "type": "string"
+      },
+      "units": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "joints"
+    ],
+    "type": "object"
+  },
+  "define_pose": {
+    "additionalProperties": false,
+    "properties": {
+      "dry_run": {
+        "description": "Validate and return generated motion without committing.",
+        "type": "boolean"
+      },
+      "name": {
+        "type": "string"
+      },
+      "transforms": {
+        "items": {
+          "additionalProperties": false,
+          "properties": {
+            "joint": {
+              "type": "string"
+            },
+            "rotation": {
+              "items": {
+                "type": "number"
+              },
+              "maxItems": 3,
+              "minItems": 3,
+              "type": "array"
+            },
+            "translation": {
+              "items": {
+                "type": "number"
+              },
+              "maxItems": 3,
+              "minItems": 3,
+              "type": "array"
+            }
+          },
+          "required": [
+            "joint"
+          ],
+          "type": "object"
+        },
+        "maxItems": 256,
+        "minItems": 1,
+        "type": "array"
+      }
+    },
+    "required": [
+      "name",
+      "transforms"
+    ],
+    "type": "object"
+  },
+  "eval": {
+    "additionalProperties": false,
+    "properties": {
+      "budgets": {
+        "additionalProperties": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "description": "Maximum animation bytes by clip name.",
+        "type": "object"
+      },
+      "clip": {
+        "description": "Defaults to the first clip.",
+        "type": "string"
+      },
+      "code": {
+        "type": "string"
+      },
+      "dry_run": {
+        "description": "Check and optionally preview without committing.",
+        "type": "boolean"
+      },
+      "find": {
+        "description": "Replace this unique substring with code.",
+        "type": "string"
+      },
+      "motion_file": {
+        "description": "Load .motiva before optional code.",
+        "type": "string"
+      },
+      "optimize": {
+        "description": "Reduce baked GLB keys with 0.1 mm and 0.05 degree local error tolerances.",
+        "type": "boolean"
+      },
+      "paths": {
+        "description": "New output paths. One file per extension.",
+        "items": {
+          "type": "string"
+        },
+        "maxItems": 6,
+        "minItems": 1,
+        "type": "array"
+      },
+      "preview": {
+        "type": "boolean"
+      },
+      "rebind": {
+        "description": "Keep motion when opening a revised model.",
+        "type": "boolean"
+      },
+      "replace": {
+        "description": "Start with empty motion.",
+        "type": "boolean"
+      },
+      "rig_file": {
+        "description": "Load reusable declarations before motion_file.",
+        "type": "string"
+      },
+      "size": {
+        "maximum": 1024,
+        "minimum": 64,
+        "type": "integer"
+      },
+      "source": {
+        "description": "Open a fresh .glb or .sculta rest model.",
+        "type": "string"
+      },
+      "times": {
+        "description": "Sample times in seconds. Default four poses.",
+        "items": {
+          "minimum": 0,
+          "type": "number"
+        },
+        "maxItems": 8,
+        "minItems": 1,
+        "type": "array"
+      },
+      "view": {
+        "enum": [
+          "iso",
+          "front",
+          "side",
+          "other",
+          "back",
+          "rear-iso"
+        ],
+        "type": "string"
+      }
+    },
+    "required": [],
+    "type": "object"
+  },
+  "export": {
+    "additionalProperties": false,
+    "properties": {
+      "budgets": {
+        "additionalProperties": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "description": "Maximum animation bytes by clip name.",
+        "type": "object"
+      },
+      "clip": {
+        "description": "Defaults to the first clip.",
+        "type": "string"
+      },
+      "optimize": {
+        "description": "Reduce baked GLB keys with 0.1 mm and 0.05 degree local error tolerances.",
+        "type": "boolean"
+      },
+      "paths": {
+        "description": "New output paths. One file per extension.",
+        "items": {
+          "type": "string"
+        },
+        "maxItems": 6,
+        "minItems": 1,
+        "type": "array"
+      },
+      "size": {
+        "maximum": 1024,
+        "minimum": 64,
+        "type": "integer"
+      },
+      "times": {
+        "description": "Sample times in seconds. Default four poses.",
+        "items": {
+          "minimum": 0,
+          "type": "number"
+        },
+        "maxItems": 8,
+        "minItems": 1,
+        "type": "array"
+      },
+      "view": {
+        "enum": [
+          "iso",
+          "front",
+          "side",
+          "other",
+          "back",
+          "rear-iso"
+        ],
+        "type": "string"
+      }
+    },
+    "required": [
+      "paths"
+    ],
+    "type": "object"
+  },
+  "inspect": {
+    "additionalProperties": false,
+    "properties": {
+      "code": {
+        "type": "boolean"
+      },
+      "limit": {
+        "maximum": 128,
+        "minimum": 1,
+        "type": "integer"
+      },
+      "offset": {
+        "minimum": 0,
+        "type": "integer"
+      },
+      "part": {
+        "description": "Name or path glob, e.g. * or Keeper/Head/*.",
+        "type": "string"
+      },
+      "source": {
+        "description": "Open a fresh .glb or .sculta rest model.",
+        "type": "string"
+      },
+      "topic": {
+        "enum": [
+          "quickstart",
+          "composition",
+          "rigging",
+          "poses",
+          "grammar",
+          "mechanisms",
+          "dynamics",
+          "ik",
+          "physics",
+          "output"
+        ],
+        "type": "string"
+      }
+    },
+    "required": [],
+    "type": "object"
+  },
+  "preflight": {
+    "additionalProperties": false,
+    "properties": {
+      "source": {
+        "description": "Open a fresh .glb or .sculta rest model.",
+        "type": "string"
+      }
+    },
+    "required": [
+      "source"
+    ],
+    "type": "object"
+  },
+  "preview": {
+    "additionalProperties": false,
+    "properties": {
+      "clip": {
+        "description": "Defaults to the first clip.",
+        "type": "string"
+      },
+      "size": {
+        "maximum": 1024,
+        "minimum": 64,
+        "type": "integer"
+      },
+      "times": {
+        "description": "Sample times in seconds. Default four poses.",
+        "items": {
+          "minimum": 0,
+          "type": "number"
+        },
+        "maxItems": 8,
+        "minItems": 1,
+        "type": "array"
+      },
+      "view": {
+        "enum": [
+          "iso",
+          "front",
+          "side",
+          "other",
+          "back",
+          "rear-iso"
+        ],
+        "type": "string"
+      }
+    },
+    "required": [],
+    "type": "object"
+  },
+  "retarget": {
+    "additionalProperties": false,
+    "properties": {
+      "dry_run": {
+        "description": "Validate and return generated motion without committing.",
+        "type": "boolean"
+      },
+      "mapping": {
+        "additionalProperties": {
+          "oneOf": [
+            {
+              "type": "string"
+            },
+            {
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 256,
+              "minItems": 1,
+              "type": "array"
+            },
+            {
+              "additionalProperties": false,
+              "properties": {
+                "exclude": {
+                  "oneOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "items": {
+                        "type": "string"
+                      },
+                      "minItems": 1,
+                      "type": "array"
+                    }
+                  ]
+                },
+                "parts": {
+                  "oneOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "items": {
+                        "type": "string"
+                      },
+                      "minItems": 1,
+                      "type": "array"
+                    }
+                  ]
+                },
+                "pivot": {
+                  "oneOf": [
+                    {
+                      "items": {
+                        "type": "number"
+                      },
+                      "maxItems": 3,
+                      "minItems": 3,
+                      "type": "array"
+                    },
+                    {
+                      "enum": [
+                        "center",
+                        "base",
+                        "origin"
+                      ],
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "required": [],
+              "type": "object"
+            }
+          ]
+        },
+        "type": "object"
+      },
+      "source": {
+        "description": "Open a fresh .glb or .sculta rest model.",
+        "type": "string"
+      }
+    },
+    "required": [
+      "source"
+    ],
+    "type": "object"
+  },
+  "sample": {
+    "additionalProperties": false,
+    "properties": {
+      "clip": {
+        "description": "Defaults to the first clip.",
+        "type": "string"
+      },
+      "joint": {
+        "description": "Filter to one joint and include signed motion values per channel.",
+        "type": "string"
+      },
+      "times": {
+        "description": "Sample times in seconds. Default four poses.",
+        "items": {
+          "minimum": 0,
+          "type": "number"
+        },
+        "maxItems": 8,
+        "minItems": 1,
+        "type": "array"
+      }
+    },
+    "required": [],
+    "type": "object"
+  },
+  "solve_ik": {
+    "additionalProperties": false,
+    "properties": {
+      "axes": {
+        "items": {
+          "items": {
+            "type": "number"
+          },
+          "maxItems": 3,
+          "minItems": 3,
+          "type": "array"
+        },
+        "maxItems": 2,
+        "minItems": 2,
+        "type": "array"
+      },
+      "dry_run": {
+        "description": "Validate and return generated motion without committing.",
+        "type": "boolean"
+      },
+      "duration": {
+        "type": "number"
+      },
+      "ease": {
+        "description": "linear, ease_in, ease_out, ease_in_out, smoother, smooth or sine",
+        "type": "string"
+      },
+      "effector": {
+        "type": "string"
+      },
+      "fps": {
+        "type": "integer"
+      },
+      "limits": {
+        "items": {
+          "items": {
+            "type": "number"
+          },
+          "maxItems": 2,
+          "minItems": 2,
+          "type": "array"
+        },
+        "maxItems": 2,
+        "minItems": 2,
+        "type": "array"
+      },
+      "loop": {
+        "type": "boolean"
+      },
+      "name": {
+        "type": "string"
+      },
+      "pole": {
+        "items": {
+          "type": "number"
+        },
+        "maxItems": 3,
+        "minItems": 3,
+        "type": "array"
+      },
+      "target": {
+        "oneOf": [
+          {
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 3,
+            "minItems": 3,
+            "type": "array"
+          },
+          {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "ease": {
+                  "description": "linear, ease_in, ease_out, ease_in_out, smoother, smooth or sine",
+                  "type": "string"
+                },
+                "point": {
+                  "items": {
+                    "type": "number"
+                  },
+                  "maxItems": 3,
+                  "minItems": 3,
+                  "type": "array"
+                },
+                "time": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "time",
+                "point"
+              ],
+              "type": "object"
+            },
+            "maxItems": 16000,
+            "minItems": 2,
+            "type": "array"
+          }
+        ]
+      },
+      "target_joint": {
+        "type": "string"
+      },
+      "unreachable": {
+        "enum": [
+          "error",
+          "clamp"
+        ],
+        "type": "string"
+      }
+    },
+    "required": [
+      "name",
+      "duration",
+      "effector",
+      "target",
+      "pole"
+    ],
+    "type": "object"
+  },
+  "tx": {
+    "additionalProperties": false,
+    "properties": {
+      "action": {
+        "enum": [
+          "undo",
+          "redo",
+          "reset"
+        ],
+        "type": "string"
+      }
+    },
+    "required": [
+      "action"
+    ],
+    "type": "object"
+  }
+}

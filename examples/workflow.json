@@ -1,0 +1,99 @@
+[
+  {
+    "method": "auto_rig",
+    "hint": "Open Rook’s Sculta scene and group its 212 named parts into an editable rig.",
+    "args": {"source": "rook.sculta"}
+  },
+  {
+    "method": "create_skeleton",
+    "hint": "Replace the broad assembly rig with three joints on Rook’s inspection arm. The pivots follow the shoulder, elbow and lamp pins in metres.",
+    "args": {
+      "units": "m",
+      "joints": [
+        {
+          "name": "probe",
+          "parts": ["probe_lift*", "probe_joint", "probe_endcap", "probe_hex"],
+          "pivot": [-0.823, 0, 1.04]
+        },
+        {
+          "name": "elbow",
+          "parent": "probe",
+          "parts": ["probe_forearm", "probe_facing", "probe_vent", "probe_rod", "probe_gland", "probe_harness", "probe_aux_feed", "probe_knuckle", "probe_cap", "probe_insulator"],
+          "pivot": [-0.823, -0.216, 1.077]
+        },
+        {
+          "name": "lamp",
+          "parent": "elbow",
+          "parts": ["probe_tip", "probe_bezel", "probe_seal", "probe_glass", "probe_light", "probe_hood"],
+          "pivot": [-0.823, 0.131, 1.382]
+        }
+      ]
+    }
+  },
+  {
+    "method": "define_pose",
+    "hint": "Save a raised pose. The lamp turns back ten degrees to keep the beam level as the arm lifts.",
+    "args": {
+      "name": "lift",
+      "transforms": [
+        {"joint": "probe", "rotation": [-60, 0, 0]},
+        {"joint": "elbow", "rotation": [70, 0, 0]},
+        {"joint": "lamp", "rotation": [-10, 0, 0]}
+      ]
+    }
+  },
+  {
+    "method": "create_motion",
+    "hint": "Ease from rest into the saved lift pose, then return to rest for a two-second loop.",
+    "args": {
+      "name": "raise",
+      "duration": 2,
+      "fps": 30,
+      "loop": true,
+      "ease": "ease_in_out",
+      "keyframes": [
+        {"time": 0, "pose": "rest"},
+        {"time": 1, "pose": "lift"},
+        {"time": 2, "pose": "rest"}
+      ]
+    }
+  },
+  {
+    "method": "solve_ik",
+    "hint": "Give the lamp a target path for a second clip. The elbow bends toward the pole as the lamp moves 20 cm down the seam.",
+    "args": {
+      "name": "scan",
+      "duration": 5,
+      "fps": 30,
+      "loop": true,
+      "effector": "lamp",
+      "pole": [-0.823, -0.7, 1.4],
+      "ease": "sine",
+      "target": [
+        {"time": 0, "point": [-0.823, 0.131, 1.382]},
+        {"time": 0.3, "point": [-0.823, 0.098, 1.407]},
+        {"time": 1, "point": [-0.823, 0.225, 1.602]},
+        {"time": 1.7, "point": [-0.823, 0.52, 1.34]},
+        {"time": 2.8, "point": [-0.823, 0.52, 1.14]},
+        {"time": 3.35, "point": [-0.823, 0.52, 1.14]},
+        {"time": 4.06, "point": [-0.823, 0.37, 1.46]},
+        {"time": 4.78, "point": [-0.823, 0.131, 1.382]}
+      ]
+    }
+  },
+  {
+    "method": "retarget",
+    "hint": "Move both clips onto the lower-detail game mesh. The part names still match, so the same bindings work.",
+    "args": {"source": "revised.sculta"}
+  },
+  {
+    "method": "preview",
+    "hint": "Compare the start, upper contact, lower contact and return in one view of the game mesh.",
+    "args": {"clip": "scan", "times": [0, 1.7, 2.8, 4.06], "view": "iso", "size": 320}
+  },
+  {
+    "method": "export",
+    "hint": "Save both clips as optimized GLB animation channels and keep the editable Motiva file alongside them.",
+    "args": {"paths": ["out/rook.glb", "out/rook.motiva"], "optimize": true}
+  }
+]

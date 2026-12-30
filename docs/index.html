@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Motiva · Game-ready animation</title>
+<meta name="theme-color" content="#0d1014">
+<meta name="description" content="Animate named GLB assemblies with a motion language and MCP. Explore inverse kinematics, baked physics and downloadable GLB clips.">
+<link rel="icon" href="mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="site.css">
+<link rel="preload" as="image" href="demos/rook.webp">
+<script defer src="demos/shots.js"></script>
+<script defer src="site.js"></script>
+</head>
+<body id="top">
+<header>
+<nav class="wrap" aria-label="Main">
+<a href="#top" class="logo"><img src="mark.svg" width="37" height="37" alt="">Motiva</a>
+<span class="version">V1.0.0</span>
+<div class="navlinks">
+<a href="#ik">Inverse kinematics</a>
+<a href="#physics">Physics</a>
+<a href="#language">Language</a>
+<a href="#game">Game export</a>
+<a href="#mcp">MCP</a>
+</div>
+<a href="#install" class="install">Install <svg viewBox="0 0 16 16"><path d="M8 1v10m-4-4 4 4 4-4M2 11v3h12v-3"/></svg></a>
+</nav>
+</header>
+
+<main class="wrap">
+<section class="hero split" aria-labelledby="headline">
+<div class="intro">
+<div class="eyebrow"><i></i> Animation language + MCP</div>
+<h1 id="headline">Game-ready<br><em>animation.</em></h1>
+<p>Give your agent a model and describe how it should move. Motiva solves the joints, simulates motion and bakes it all into a GLB your game can play.</p>
+<div class="actions"><a class="primary" href="#install">Get Motiva <svg viewBox="0 0 16 16"><path d="M1 8h13M9 3l5 5-5 5"/></svg></a>
+<a id="heroDownload" download href="demos/rook.glb"><svg viewBox="0 0 16 16"><path d="M8 1v10m-4-4 4 4 4-4M2 11v3h12v-3"/></svg> Animated GLB</a></div>
+</div>
+<div class="showcase">
+<figure class="player" id="robots" data-shot="rook">
+<div class="stage">
+<video playsinline muted loop poster="demos/rook.webp" aria-label="Rook-12 lifting its tools"></video>
+<div class="slate"><span class="clip"></span><span>30 FPS</span></div>
+</div>
+</figure>
+<div class="subjects" role="group" aria-label="Robot">
+<button aria-pressed="true" data-model="rook"><img src="demos/rook.webp" alt="">Rook-12</button>
+<button aria-pressed="false" data-model="keeper"><img src="demos/keeper.webp" alt="">Harbor Keeper</button>
+<button aria-pressed="false" data-model="crawler"><img src="demos/crawler.webp" alt="">Seabed Crawler</button>
+</div>
+</div>
+</section>
+
+<section class="split reverse" id="ik">
+<div class="copy">
+<div class="eyebrow"><b>01</b> Inverse kinematics</div>
+<h2>Guide the lamp.<br><em>Let the elbow follow.</em></h2>
+<p>Rook scans a 20 cm seam. Set the target path at the wrist and a pole point to choose which way the elbow bends. Motiva solves the two joints for each frame.</p>
+<div class="ticks" role="group" aria-label="Jump to a pose">
+<button data-time="1.7">Top <small>1.70 s</small></button>
+<button data-time="2.8">Bottom <small>2.80 s</small></button>
+<button data-time="3.35">Release <small>3.35 s</small></button>
+</div>
+<div class="links"><a download href="demos/reach.motiva">Motion source ↓</a><a download href="demos/reach.glb">Animated GLB ↓</a></div>
+</div>
+<figure id="reach" class="player" data-shot="reach">
+<div class="stage">
+<video playsinline muted loop preload="none" poster="demos/reach.webp" aria-label="Rook's wrist moving down a vertical seam"></video>
+<svg class="overlay" viewBox="0 0 960 720" aria-hidden="true">
+<path class="trace"/><path class="seam"/>
+<path class="under"/><path class="bones"/>
+<circle class="pin" r="9"/><circle class="pin" r="9"/><circle class="pin" r="9"/>
+<g class="goal"><circle r="19"/><path d="M-28 0h16m24 0h16M0-28v16m0 24v16"/></g>
+</svg>
+<div class="slate"><button class="rig" aria-pressed="true">Hide rig</button><span id="height"></span></div>
+</div>
+</figure>
+</section>
+
+<section id="physics" class="split">
+<div class="copy">
+<div class="eyebrow"><b>02</b> Baked physics</div>
+<h2>One drop.<br><em>Three landings.</em></h2>
+<p>Change how much speed the pod keeps after impact. The launch and gravity stay the same. Each export includes the rebounds, spin and contact times.</p>
+<div class="switch" role="group" aria-label="Coefficient of restitution">
+<button data-bounce="soft" aria-pressed="false">Soft <small>0.12</small></button>
+<button data-bounce="drop" aria-pressed="true">Standard <small>0.49</small></button>
+<button data-bounce="hard" aria-pressed="false">Springy <small>0.66</small></button>
+</div>
+<div class="readout"><span>Height above pad</span><output id="altitude"></output></div>
+<div class="graph"><svg viewBox="0 0 480 105" preserveAspectRatio="none" aria-hidden="true"></svg><input type="range" min="0" max="3.2" step=".001" value="0" aria-label="Scrub height graph"></div>
+<div class="readout"><span id="impacts"></span><button class="textlink" id="impact">First impact ↗</button></div>
+<div class="links"><a id="physicsCode" download href="demos/drop.motiva">Motion source ↓</a><a id="physicsGLB" download href="demos/drop.glb">Animated GLB ↓</a><a href="demos/drop.sculta" download>Sculta model ↓</a></div>
+</div>
+<figure class="player" id="landing" data-shot="drop">
+<div class="stage">
+<video playsinline muted loop preload="none" poster="demos/drop.webp" aria-label="Supply pod landing on Dock 07"></video>
+<div class="slate"><span class="clip"></span><span id="settle"></span></div>
+</div>
+</figure>
+</section>
+
+<section id="language" class="split reverse">
+<div class="copy">
+<div class="eyebrow"><b>03</b> Motion language</div>
+<h2>Mechanism first.<br><em>Then the timing.</em></h2>
+<p>Bind a joint to a Sculta group by name. Choose a motion and set how it accelerates, pauses or settles.</p>
+<div class="switch" role="group" aria-label="Press mechanism">
+<button data-verb="spin" aria-pressed="false">Spin</button>
+<button data-verb="screw" aria-pressed="false">Screw</button>
+<button data-verb="piston" aria-pressed="true">Piston</button>
+<button data-verb="hinge" aria-pressed="false">Hinge</button>
+</div>
+<pre class="example"><code id="snippet"></code></pre>
+<p id="explain"></p>
+<div class="links"><a href="demos/bench.sculta" download>Sculta model ↓</a><a href="demos/bench.motiva" download>Motion source ↓</a><a href="demos/bench.glb" download>Animated GLB ↓</a></div>
+</div>
+<figure class="player" id="press" data-shot="bench">
+<div class="stage">
+<video playsinline muted loop preload="none" poster="demos/bench.webp" aria-label="Tabletop press stamping a brass blank twice"></video>
+<div class="slate"><span class="clip"></span><span id="pressValue"></span></div>
+</div>
+</figure>
+</section>
+
+<section id="game" class="band">
+<div class="eyebrow"><b>04</b> Game export</div>
+<h2>Keep the motion. <em>Trim the keys.</em></h2>
+<p>Use <code>--optimize</code> to remove redundant keys. Motiva checks each local channel at the original sample times within 0.1 mm and 0.05°. Meshes and textures stay intact. Your engine only needs to play standard glTF animation.</p>
+<div class="assetTable"><table>
+<thead><tr><th>Model</th><th>Triangles</th><th>Clips</th><th>Keys before → after</th><th>Animation data saved</th><th>Download</th></tr></thead>
+<tbody id="assets"></tbody>
+</table></div>
+<p class="note">Savings cover animation buffers only. GLB downloads include the model and its materials. Loop flags and event markers live in animation <code>extras</code>.</p>
+</section>
+
+<section id="mcp" class="band">
+<div class="eyebrow"><b>05</b> Agent workflow</div>
+<h2>From a static model <em>to a playable clip.</em></h2>
+<div class="workflow">
+<div class="steps" role="group" aria-label="MCP tools"></div>
+<div class="terminal"><div class="termHead"><strong id="method"></strong><button class="copyButton" data-copy="args">Copy JSON</button></div>
+<p id="hint"></p><pre id="args"></pre></div>
+</div>
+<p class="note">Run the steps in order with <a href="demos/rook.sculta" download>rook.sculta</a> and <a href="demos/revised.sculta" download>revised.sculta</a> in your project. Retargeting transfers both motions to the lighter mesh.</p>
+</section>
+
+<section id="recommended-stack" class="band">
+<div class="eyebrow"><b>06</b> Recommended stack</div>
+<h2>Model, texture, <em>animate.</em></h2>
+<p>Build a model in <a href="https://github.com/wrong-nebula/sculta">Sculta</a>, bake a finish in <a href="https://github.com/rfdickerson/patina">Patina</a> and animate it in Motiva. Each tool works independently. Keep part names and pivots intact as you pass the static GLB between tools, and you can reuse a motion when the finish changes.</p>
+<p>Already have a static GLB with separate moving parts? Start with Motiva alone.</p>
+<div class="links"><a href="roadmap.html">Roadmap to v1.0 →</a><a href="demos/AGENT_GUIDE.md" download>Agent guide ↓</a></div>
+</section>
+
+<section id="install" class="setup">
+<div><h2>Install Motiva</h2><p>Save the runtime as <code>motiva.pyz</code> in your project. Run the command from that folder.</p>
+<a class="primary" href="demos/motiva.pyz" download>Download runtime ↓</a></div>
+<div>
+<div class="switch" role="group" aria-label="MCP client"><button data-client="codex" aria-pressed="true">Codex</button><button data-client="claude" aria-pressed="false">Claude Code</button><button data-client="stdio" aria-pressed="false">Stdio</button></div>
+<div class="terminal"><div class="termHead"><strong>macOS / Linux</strong><button class="copyButton" data-copy="command">Copy command</button></div><pre id="command"></pre></div>
+<p class="note">Python 3.11+ · Add NumPy and Pillow for previews, and Sculta for direct <code>.sculta</code> input. Restart your client after registration.</p>
+</div>
+</section>
+<footer><a href="#top" class="logo"><img src="mark.svg" width="27" height="27" alt="">Motiva</a>
+<a href="#recommended-stack">Recommended stack</a><a href="roadmap.html">Roadmap</a>
+<a href="demos/REFERENCE.md" download>Language reference ↓</a><a href="demos/AGENT_GUIDE.md" download>Agent guide ↓</a>
+<a href="demos/ASSETS.md">Asset credits</a><a href="#top">Back to top ↑</a></footer>
+</main>
+</body>
+</html>

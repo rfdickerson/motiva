@@ -1,0 +1,25 @@
+{
+  "schema": "motiva.events/1",
+  "time_unit": "s",
+  "clips": [
+    {
+      "name": "drop",
+      "duration": 3.2,
+      "loop": false,
+      "markers": [
+        {
+          "name": "pod-impact-1",
+          "time": 0.7290723420997437,
+          "speed_m_s": 5.430699675998485,
+          "settled": false
+        },
+        {
+          "name": "pod-impact-2",
+          "time": 0.8619334962526118,
+          "speed_m_s": 0.6516839611198182,
+          "settled": true
+        }
+      ]
+    }
+  ]
+}

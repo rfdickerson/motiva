@@ -1,0 +1,22 @@
+# Seabed Crawler • Inspect a patch of sand
+# The camera and sampling arm face -Y. Use the rear-iso view.
+units("m")
+
+# The bearing, flange and anchor stay put. All three axle pins are a
+# single mesh, so the boom slews as one. The hoses travel with it.
+sweep = joint("Crawler/Sampler", pivot=anchor("base_race"),
+    exclude=["anchor_plate", "base_flange", "base_bearing", "wrist_barrel", "wrist_cuff",
+        "wrist_seal", "wrist_sleeve", "palm", "fingers", "jaw_*", "teeth"])
+
+# The original arm faces eight degrees off the centreline. Its barrel
+# is also pitched down, so the gripper spins about an oblique axis.
+yaw = radians(-8)
+tilt = radians(-32)
+axle = (cos(yaw), sin(yaw), 0)
+shaft = (sin(yaw)*sin(tilt), -cos(yaw)*sin(tilt), cos(tilt))
+pin = (-.143+.723*sin(yaw), -1.217-.723*cos(yaw), .486)
+wrist = joint(["wrist_barrel", "wrist_cuff", "wrist_seal"], parent=sweep, pivot=pin)
+tool = joint(["wrist_sleeve", "palm", "fingers", "jaw_*", "teeth"], parent=wrist, pivot=pin)
+lights = joint(["lamp_barrels", "lamp_gaskets", "lamp_bezels", "lamp_inner",
+    "lens_studs", "reflectors", "emitters"], pivot=(0,-.981,.752))
+focus = joint(["focus_ring", "focus_groove", "iris", "aperture"], pivot=(0,-1.176,.783))
